@@ -9,9 +9,9 @@ Browser (React SPA, PWA)
 Vercel (Hobby)                         local: Vite dev server :7800
    ├─ static SPA                              └─ proxy /api → :7801
    ├─ Functions: /og/*, meta injection for /, /read/**
-   └─ rewrite /api/* → Render
+   └─ /api/* → Vercel Function (Hono)
             ▼
-Render (Free) — Hono API on Node        local: :7801
+Vercel Functions — Hono API (same project)  local: :7801
    ├─ Better Auth (Phase 2)
    ├─ Drizzle ORM ──► Neon Postgres 17   local: Docker Postgres 17 :7832
    └─ Cloudinary signed uploads (Phase 2)

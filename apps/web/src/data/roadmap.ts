@@ -61,7 +61,7 @@ export const PHASE_ZERO_CHECKS: Check[] = [
   { label: "API with a health check on port 7801", state: "done" },
   { label: "Web app on port 7800 with the colour tokens", state: "done" },
   { label: "GitHub checks and templates written (run on first push)", state: "done" },
-  { label: "Vercel, Render and Neon projects", state: "todo" },
+  { label: "Vercel and Neon projects", state: "todo" },
 ];
 
 export const PORT_ROWS = [

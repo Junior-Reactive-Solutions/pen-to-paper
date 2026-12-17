@@ -4,7 +4,7 @@ A writing studio and little library for novels and poems: write, edit, preview, 
 
 - **Studio:** library shelf, chapters, Creative Box, eight poem genres with images and designs.
 - **Reading Room:** public catalogue and reader. Paid reading comes later.
-- **Stack:** React, Hono, PostgreSQL (Drizzle). Hosted on Vercel, Render and Neon free tiers.
+- **Stack:** React, Hono, PostgreSQL (Drizzle). Hosted on Vercel (web and API) and Neon free tiers. API docs at `/api/docs`.
 
 The full project brief is in [`docs/MASTER_PROMPT.md`](docs/MASTER_PROMPT.md). Progress is logged in [`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md).
 

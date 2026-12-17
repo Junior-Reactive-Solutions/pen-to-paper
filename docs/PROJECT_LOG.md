@@ -39,9 +39,20 @@ Newest entry last. Format is defined in `docs/MASTER_PROMPT.md`, Section 7.
   **Solutions tried / chosen:** see above; each fixed at the cause.
   **Not done in Phase 0 (needs the user):**
 - Nothing is pushed to GitHub. Branch rulesets, labels, the Projects board and milestones need the repo to have content first.
-- Vercel, Render and Neon projects are not created (these are outward-facing and, for Neon and Render, tied to free-tier accounts).
+- Vercel and Neon projects: see the next entry. Render is dropped (D-007).
 - Workflows from the brief that need deployed targets or secrets (e2e, Lighthouse, Neon branch per PR, migrate-and-deploy, release-please, Storybook pages, health cron, backups) arrive with the phase that needs them.
 - Open decisions D-006 are on their provisional defaults and still need the user's confirmation.
   **Next steps:** Confirm the push to GitHub and cloud project creation; then Phase 1 (design system and Motion Lab).
 
 **Run it:** `pnpm db:up`, `pnpm db:migrate`, `pnpm dev`, then open http://localhost:7800.
+
+### 2026-12-17 — Neon, Vercel Functions, Swagger docs, shortcuts
+
+**What was done:** Neon project `pen-to-paper` (Postgres 17, us-east-1) created and the first migration applied (4 tables). API moved to Vercel Functions (Render dropped). OpenAPI 3.1 plus a themed Swagger UI at `/api/docs`. Mac title bar with traffic lights removed. Keyboard shortcut system with a help sheet, Paper/Lamplight theme switch and sidebar toggle.
+**How it was done:** `@hono/zod-openapi` routes under `/api`; `apps/api/src/vercel.ts` bundled by tsup to `/api/index.js`; `vercel.json` for build and rewrites; `lib/shortcuts.ts` engine with protected essentials. Tests: API 5, web 29, shared 5.
+**Where (files/components):** `apps/api/src/{app,docs,vercel,server}.ts`, `apps/api/tsup.config.ts`, `vercel.json`, `packages/db/src/client.ts`, `apps/web/src/{App.tsx,lib/shortcuts.ts,hooks/*,components/ShortcutSheet.tsx}`.
+**Why this approach:** see D-007, D-008, D-009.
+**Challenges faced:** the Vercel connector may not create projects (HTTP 403) and the CLI token had expired, so the project is created in the dashboard. The dashboard then asked for passkey or email-code identity verification, which only the author can complete. The importer defaults to a "Services" preset for this monorepo.
+**Solutions tried:** connector create_project (with and without Git link); `vercel whoami`; dashboard import.
+**Solution chosen:** dashboard import with Application Preset "Other" so `vercel.json` applies; then add `DATABASE_URL` (Neon pooled URL, sensitive) and redeploy.
+**Next steps:** finish identity verification on Vercel and click Deploy; add `DATABASE_URL`; redeploy; verify `/api/health` and `/api/docs` on the live domain. Then Phase 1.

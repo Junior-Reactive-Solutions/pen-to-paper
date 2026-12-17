@@ -3,7 +3,7 @@
 ## Project context
 
 A private writing studio (novels, poems, Creative Box) and a public Reading Room for one author.
-React + PostgreSQL, hosted on Vercel (web), Render (API) and Neon (DB) free tiers.
+React + PostgreSQL, hosted on Vercel (web and API, as Vercel Functions) and Neon (DB) free tiers.
 The full brief is in `docs/MASTER_PROMPT.md`. Read it before any feature work.
 
 ## Current phase

@@ -25,22 +25,40 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 
 ### D-004 · API is Hono on Node, deployed to Render — accepted (2026-12-17)
 
-- **Why:** user-specified host. Hono keeps the option to move to Vercel Functions if cold starts hurt.
-- **Rejected:** Express (no first-class typed RPC/OpenAPI), Next.js API routes (would make Render redundant).
+- **Why:** Hono runs unchanged on Node locally and on Vercel Functions.
+- **Rejected:** Express (no first-class typed RPC/OpenAPI), Next.js API routes (would tie the API to the web framework).
 
 ### D-005 · Web calls the API through same-origin `/api` — accepted (2026-12-17)
 
-- Locally: Vite proxies `/api` → `http://localhost:7801`. In production: Vercel rewrites `/api/*` → Render.
+- Locally: Vite proxies `/api` → `http://localhost:7801`. In production: the API is a Vercel Function on the same domain.
 - **Why:** first-party cookies for auth, no CORS, no third-party-cookie breakage on Safari.
 
 ### D-006 · Open decisions from the brief (Section 12), defaulted — provisional (2026-12-17)
 
-| #   | Question                           | Provisional default                                    | Needed by      |
-| --- | ---------------------------------- | ------------------------------------------------------ | -------------- |
-| 1   | Image host                         | Cloudinary free tier                                   | Phase 2        |
-| 2   | API cold starts                    | Accept Render Free with local-first saving and warm-up | Phase 0 deploy |
-| 3   | Lamplight dark theme in v1         | Yes                                                    | Phase 1        |
-| 4   | Likes                              | Anonymous per device in v1                             | Phase 5        |
-| 5   | Author pen name and bio            | Placeholder "The Author"                               | Phase 5        |
-| 6   | Tagline, share copy, custom domain | Brief's draft copy; `*.vercel.app`                     | Phase 5        |
-| 7   | Palette sign-off, blush accent     | "Ink, Sepia & Paper" with blush                        | Phase 1        |
+| #   | Question                           | Provisional default                                               | Needed by      |
+| --- | ---------------------------------- | ----------------------------------------------------------------- | -------------- |
+| 1   | Image host                         | Cloudinary free tier                                              | Phase 2        |
+| 2   | API cold starts                    | Moot: API is on Vercel Functions (D-007); keep local-first saving | Phase 0 deploy |
+| 3   | Lamplight dark theme in v1         | Yes                                                               | Phase 1        |
+| 4   | Likes                              | Anonymous per device in v1                                        | Phase 5        |
+| 5   | Author pen name and bio            | Placeholder "The Author"                                          | Phase 5        |
+| 6   | Tagline, share copy, custom domain | Brief's draft copy; `*.vercel.app`                                | Phase 5        |
+| 7   | Palette sign-off, blush accent     | "Ink, Sepia & Paper" with blush                                   | Phase 1        |
+
+### D-007 · Backend on Vercel Functions, Render dropped — accepted (2026-12-17)
+
+- **Why:** Render was not usable for the author, and Vercel Functions do not sleep after 15 idle minutes, so the first request of a writing session is not a long wait. One platform for web and API, same origin, one deploy.
+- **How:** `createApp()` is unchanged. `apps/api/src/vercel.ts` exports its fetch handler and tsup bundles it into `/api/index.js` (generated, git-ignored). `vercel.json` rewrites `/api/*` to that function and everything else to the SPA. The database client uses one connection per function instance through Neon's pooled endpoint (`prepare: false`).
+- **Rejected:** Render (unavailable to the user); Next.js API routes (couples the API to the web framework).
+- **Consequence:** Vercel Hobby limits apply (function duration 15 s as configured). Long jobs such as exports and backups belong in GitHub Actions, not in the API.
+
+### D-008 · Interactive API docs are a themed Swagger UI at `/api/docs` — accepted (2026-12-17)
+
+- OpenAPI 3.1 is generated from the Zod route definitions (`@hono/zod-openapi`) and served at `/api/openapi.json`. The page is a small themed shell (project name, nib mark, Fraunces and Figtree, Ink, Sepia and Paper colours) over Swagger UI 5.36.0 from a CDN. Served by the same API: port 7801 locally, the Vercel domain in production.
+- **Rejected:** a separately hosted docs site (extra deploy); Scalar or Redoc (the author asked for Swagger).
+
+### D-009 · No fake window chrome; shortcuts never override the essentials — accepted (2026-12-17)
+
+- The app keeps the Mac-like feel (rounded surfaces, sidebar, springs, spacing) but has no title bar or traffic-light buttons: it runs in a Windows browser, where they would do nothing.
+- Shortcuts use `mod` (Ctrl on Windows, Command on Mac). Copy, cut, paste, select all, undo, redo, find, print and the tab and window keys are protected in code (`apps/web/src/lib/shortcuts.ts`): registering one throws, and the engine never calls `preventDefault` on them. App shortcuts do not fire while typing unless they opt in and carry `mod`.
+- Wired now: `?` and `mod+/` (help sheet), `mod+.` (Paper or Lamplight), `mod+\` (sidebar). Listed as coming soon: `mod+k` search, `alt+n` new, `mod+s` save now, `mod+enter` next chapter. Avoided because the browser owns them: `mod+shift+i`, `mod+n`, `mod+t`, `mod+w`.
