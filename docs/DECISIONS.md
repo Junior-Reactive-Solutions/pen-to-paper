@@ -81,3 +81,10 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - Reduced motion and coarse-pointer preferences are read through `MotionPrefsProvider` (system setting by default), so Storybook and tests can force them.
 - Three components are live in the shell now: SquashToggle (theme), GlidePill (phone tab bar) and SearchExpand (dock, Ctrl or Cmd+K; empty until real search exists).
 - The web app's Tailwind scans `packages/ui/src` through an `@source` line, otherwise classes used only in the package are never generated.
+
+### D-013 · Landing at `/`, studio at `/studio`; brand images built by script — accepted (2026-12-17)
+
+- The public landing page is `/`. The studio progress page moved to `/studio`; the section pages stay at `/library`, `/poems`, `/ideas` and `/reading-room` for now (the brief's `/studio/...` and `/read/...` layout arrives with the features).
+- Studio pages set `noindex, nofollow` and are disallowed in `robots.txt`.
+- Favicons, app icons and the 1200x630 and 1200x1200 share cards are rendered by `pnpm brand` (`scripts/brand/build.mjs`) from the palette, using the installed Chrome or Edge through `playwright-core` (no browser download). Output is committed to `apps/web/public`.
+- Share-card URLs are absolute. The build fills `__SITE_URL__` from `SITE_URL`, else Vercel's production host, else localhost. `og:url` and a canonical link wait for a real domain.

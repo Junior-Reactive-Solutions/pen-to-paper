@@ -10,7 +10,7 @@ export function NotFound() {
         This page isn&apos;t in the studio. It may have moved, or the link has a typo.
       </p>
       <Link
-        to="/"
+        to="/studio"
         className="mt-6 inline-flex rounded-control bg-ink px-4 py-2 text-small font-medium text-paper hover:bg-ink-soft"
       >
         Go to the studio

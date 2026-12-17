@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /studio
+Disallow: /library
+Disallow: /poems
+Disallow: /ideas
+Disallow: /api/

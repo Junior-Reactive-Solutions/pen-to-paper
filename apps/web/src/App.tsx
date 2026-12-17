@@ -1,4 +1,5 @@
 import { Route, Routes } from "react-router";
+import { Landing } from "./pages/Landing";
 import { NotFound } from "./pages/NotFound";
 import { SectionPage } from "./pages/SectionPage";
 import { StudioProgress } from "./pages/StudioProgress";
@@ -7,8 +8,9 @@ import { AppShell } from "./shell/AppShell";
 export function App() {
   return (
     <Routes>
+      <Route index element={<Landing />} />
       <Route element={<AppShell />}>
-        <Route index element={<StudioProgress />} />
+        <Route path="studio" element={<StudioProgress />} />
         <Route
           path="library"
           element={

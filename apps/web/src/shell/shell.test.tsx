@@ -224,6 +224,9 @@ describe("AppShell", () => {
   it("shows a not-found view for unknown paths", () => {
     renderAppAt("/nowhere");
     expect(screen.getByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Go to the studio" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Go to the studio" })).toHaveAttribute(
+      "href",
+      "/studio",
+    );
   });
 });

@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { Outlet } from "react-router";
 import { ShortcutSheet } from "../components/ShortcutSheet";
 import { useMediaQuery, WIDE } from "../hooks/useMediaQuery";
+import { usePageMeta } from "../hooks/usePageMeta";
 import { useShortcuts } from "../hooks/useShortcuts";
 import { useSidebar } from "../hooks/useSidebar";
 import { useTheme } from "../hooks/useTheme";
@@ -19,6 +20,7 @@ const ROW =
   "flex w-full items-center gap-3 rounded-control px-3 py-3 text-left text-body text-sepia hover:bg-sepia-wash";
 
 export function AppShell() {
+  usePageMeta({ title: "Studio | Pen to Paper", noindex: true });
   const { theme, toggle: toggleTheme } = useTheme();
   const sidebar = useSidebar();
   const wide = useMediaQuery(WIDE);

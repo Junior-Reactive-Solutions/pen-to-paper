@@ -6,7 +6,10 @@ import { SECTIONS } from "./nav";
 export function Sidebar() {
   return (
     <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col border-r border-sepia-line bg-sepia-wash/70 px-4 py-6">
-      <NavLink to="/" className="mb-8 flex items-center gap-2.5 rounded-control px-2 py-1 text-ink">
+      <NavLink
+        to="/studio"
+        className="mb-8 flex items-center gap-2.5 rounded-control px-2 py-1 text-ink"
+      >
         <NibMark className="size-8 shrink-0" />
         <span className="font-heading text-heading font-semibold italic">Pen to Paper</span>
       </NavLink>

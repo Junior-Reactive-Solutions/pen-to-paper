@@ -5,8 +5,21 @@ import tailwindcss from "@tailwindcss/vite";
 const WEB_PORT = 7800;
 const API_PORT = 7801;
 
+// Share cards need absolute URLs. Use SITE_URL if set, else Vercel's production host, else local.
+const SITE_URL = (
+  process.env.SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : `http://localhost:${WEB_PORT}`)
+).replace(/\/$/, "");
+
+const siteUrl = {
+  name: "site-url",
+  transformIndexHtml: (html: string) => html.replaceAll("__SITE_URL__", SITE_URL),
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), siteUrl],
   server: {
     port: WEB_PORT,
     strictPort: true, // fail loudly instead of drifting onto another project's port

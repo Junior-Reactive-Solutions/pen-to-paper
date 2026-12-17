@@ -8,7 +8,7 @@ function renderApp() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/"]}>
+      <MemoryRouter initialEntries={["/studio"]}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,

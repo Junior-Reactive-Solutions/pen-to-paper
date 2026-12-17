@@ -8,7 +8,7 @@ The full brief is in `docs/MASTER_PROMPT.md`. Read it before any feature work.
 
 ## Current phase
 
-**Phase 1 — Design system and Motion Lab** (1a shell done; 1b Motion Lab next). See `docs/PROJECT_LOG.md` for where the last session stopped.
+**Phase 1 — Design system and Motion Lab** (1a, 1b and 1c built; awaiting the author's review). See `docs/PROJECT_LOG.md` for where the last session stopped.
 
 ## Local ports (78xx series, so other projects are never disturbed)
 

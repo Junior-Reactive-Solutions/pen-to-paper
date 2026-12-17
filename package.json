@@ -20,7 +20,8 @@
     "db:generate": "pnpm --filter @ptp/db generate",
     "db:migrate": "pnpm --filter @ptp/db migrate",
     "db:studio": "pnpm --filter @ptp/db studio",
-    "build:vercel": "pnpm --filter @ptp/api build && pnpm --filter @ptp/web build"
+    "build:vercel": "pnpm --filter @ptp/api build && pnpm --filter @ptp/web build",
+    "brand": "node scripts/brand/build.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -28,6 +29,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
+    "playwright-core": "^1.66.0",
     "prettier": "^3.10.3",
     "turbo": "^2.11.17",
     "typescript": "^6.0.3",

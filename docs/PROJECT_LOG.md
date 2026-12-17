@@ -82,3 +82,14 @@ Newest entry last. Format is defined in `docs/MASTER_PROMPT.md`, Section 7.
 **Verified in the browser:** search opens above the dock and shows "Nothing to search yet"; the toggle shows in the dock; the ink pill glides in the phone tab bar; stories load on 7806.
 **Not verified:** every story's motion by eye (hold-to-confirm, magnetic, velocity tilt, heart wobble were exercised only by tests); no 60 fps trace on a throttled device; reduced motion checked by tests, not by an OS setting; the Storybook build (`build-storybook`) was not run; no GitHub Pages publish (needs a repository setting).
 **Next steps:** Phase 1c (logo, OG image, favicons, landing page, design review).
+
+### 2026-12-17 — Phase 1c: brand and landing
+
+**What was done:** default share cards (1200x630, 1200x1200), favicon set (SVG, 32 px, apple-touch 180, app icons 192/512 and maskable), web manifest, robots.txt, Open Graph and Twitter tags, a standalone nib mark, and the public landing page at `/` (Magnetic call to action, shelf illustration, three feature cards, theme switch). Tab titles and `noindex` on studio pages.
+**How it was done:** tests first for the landing page and meta behaviour; `pnpm brand` renders the images from the palette with headless Chrome. Tests: ui 110, web 55, api 5, shared 5 (175).
+**Where (files/components):** `scripts/brand/build.mjs`, `apps/web/public/*`, `apps/web/index.html`, `apps/web/vite.config.ts`, `apps/web/src/pages/Landing.tsx`, `hooks/usePageMeta.ts`, `App.tsx` routes.
+**Why this approach:** D-013.
+**Challenges faced:** no image library or Python on this machine, solved by rendering HTML in the installed browser; the share image needs an absolute URL before a domain exists.
+**Self-review (not the full design-review skill, and not a Lighthouse run):** landing checked by eye at 1280 and 375 in Paper and Lamplight, no horizontal overflow. Known gaps: the 768 tablet width of the landing page was not viewed; the hero heading leaves a one-word last line on phones; the nib is small inside the share card; the OG tagline repeats the meta description; no Lighthouse or axe run yet.
+**Open items for the author:** pick a domain (then add `og:url` and canonical); Vercel Authentication still blocks visitors and scrapers, so share previews will not work until it is turned off.
+**Next steps:** Phase 1 is complete pending your review. Phase 2 (editor and saving) starts with its own brainstorm.
