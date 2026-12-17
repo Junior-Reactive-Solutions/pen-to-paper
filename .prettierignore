@@ -4,4 +4,4 @@ dist
 coverage
 packages/db/drizzle
 docs/MASTER_PROMPT.md
-api
+

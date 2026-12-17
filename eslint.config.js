@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["api/**", "**/dist/**", "**/.turbo/**", "**/coverage/**", "packages/db/drizzle/**"] },
+  { ignores: ["**/dist/**", "**/.turbo/**", "**/coverage/**", "packages/db/drizzle/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
