@@ -17,6 +17,16 @@
   --color-blush: var(--blush);
   --color-blush-deep: var(--blush-deep);
   --color-danger: var(--danger);
+  --color-on-blush: var(--on-blush);
+  --color-scrim: var(--scrim);
+  --text-caption: var(--size-caption);
+  --text-small: var(--size-small);
+  --text-body: var(--size-body);
+  --text-reading: var(--size-reading);
+  --text-reading--line-height: var(--leading-reading);
+  --text-heading: var(--size-heading);
+  --text-title: var(--size-title);
+  --text-display: var(--size-display);
   --font-heading: var(--font-display);
   --font-sans: var(--font-ui);
   --font-read: var(--font-read);
@@ -31,7 +41,7 @@
 
 html {
   background: var(--paper);
-  color: var(--text-body);
+  color: var(--fg-body);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -44,7 +54,7 @@ body {
 
 ::selection {
   background: var(--blush);
-  color: var(--ink);
+  color: var(--on-blush);
 }
 
 :focus-visible {
