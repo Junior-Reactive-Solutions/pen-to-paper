@@ -83,6 +83,8 @@ describe("Dock", () => {
   const props = () => ({
     theme: "light" as const,
     sidebarOpen: true,
+    searchOpen: false,
+    onSearchOpenChange: vi.fn(),
     onToggleSidebar: vi.fn(),
     onToggleTheme: vi.fn(),
     onShowShortcuts: vi.fn(),
@@ -92,23 +94,26 @@ describe("Dock", () => {
     const p = props();
     render(<Dock {...p} />);
     fireEvent.click(screen.getByRole("button", { name: "Show or hide the sidebar" }));
-    fireEvent.click(screen.getByRole("button", { name: "Switch to Lamplight (dark)" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Lamplight (dark theme)" }));
     fireEvent.click(screen.getByRole("button", { name: "Keyboard shortcuts" }));
     expect(p.onToggleSidebar).toHaveBeenCalledOnce();
     expect(p.onToggleTheme).toHaveBeenCalledOnce();
     expect(p.onShowShortcuts).toHaveBeenCalledOnce();
   });
 
-  it("marks New and Search as coming soon", () => {
+  it("marks New as coming soon", () => {
     render(<Dock {...props()} />);
     expect(screen.getByRole("button", { name: "New (coming soon)" })).toHaveAttribute(
       "aria-disabled",
       "true",
     );
-    expect(screen.getByRole("button", { name: "Search (coming soon)" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+  });
+
+  it("opens search from its button", () => {
+    const p = props();
+    render(<Dock {...p} />);
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(p.onSearchOpenChange).toHaveBeenCalledWith(true);
   });
 });
 
@@ -177,7 +182,10 @@ describe("AppShell", () => {
     renderAppAt("/library", 390);
     fireEvent.click(screen.getByRole("button", { name: "More" }));
     const more = screen.getByRole("dialog", { name: "More" });
-    expect(within(more).getByRole("button", { name: /Switch to/ })).toBeInTheDocument();
+    expect(
+      within(more).getByRole("switch", { name: "Lamplight (dark theme)" }),
+    ).toBeInTheDocument();
+    expect(within(more).getByRole("button", { name: "Search" })).toBeInTheDocument();
     expect(within(more).getByRole("button", { name: "Keyboard shortcuts" })).toBeInTheDocument();
   });
 
@@ -191,6 +199,26 @@ describe("AppShell", () => {
     });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(button).toHaveFocus();
+  });
+
+  it("opens search with Ctrl+K on a laptop", () => {
+    renderAppAt("/library");
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    expect(screen.getByRole("combobox", { name: "Search" })).toBeInTheDocument();
+    expect(screen.getByText("Nothing to search yet")).toBeInTheDocument();
+  });
+
+  it("opens search in a sheet on a phone", () => {
+    renderAppAt("/library", 390);
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const dialog = screen.getByRole("dialog", { name: "Search" });
+    expect(within(dialog).getByRole("combobox")).toBeInTheDocument();
+  });
+
+  it("switches theme with the toggle in the dock", () => {
+    renderAppAt("/library");
+    fireEvent.click(screen.getByRole("switch", { name: "Lamplight (dark theme)" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
   it("shows a not-found view for unknown paths", () => {

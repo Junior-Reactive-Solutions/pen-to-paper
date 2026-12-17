@@ -38,7 +38,7 @@ export function PillTabs({ tabs, value, onChange, ariaLabel }: PillTabsProps) {
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const i = tabs.findIndex((t) => t.id === value);
-    let next = i;
+    let next: number;
     if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
     else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
     else if (e.key === "Home") next = 0;

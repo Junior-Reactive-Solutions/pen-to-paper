@@ -71,3 +71,14 @@ Newest entry last. Format is defined in `docs/MASTER_PROMPT.md`, Section 7.
 **Challenges faced:** see C-002 (contrast gaps) and C-003 (jsdom file URLs).
 **Verified in the browser:** 1280 and 768 (sidebar, dock, active section) and 375 (tab bar, More bottom sheet, focus back on More after Escape) in Paper and Lamplight; not-found page; no horizontal overflow; no new console errors after a clean reload. Reduced motion relies on `MotionConfig reducedMotion="user"` and the existing CSS rule; it was not emulated in the browser pane.
 **Next steps:** Phase 1b, the Motion Lab (10 motion components, Storybook on 7806), starting with its own spec.
+
+### 2026-12-17 — Phase 1b: Motion Lab
+
+**What was done:** the 10 signature animations as tested components (SquashToggle, HoldToConfirm, Magnetic, PillTabs and GlidePill, SkeletonHandoff, ProgressButton, OriginMenu, SearchExpand, useVelocityTilt, LiquidHeart) with reduced-motion paths; Storybook "Motion Lab" on port 7806 with a theme switch and a reduced-motion switch in its toolbar; SquashToggle, GlidePill and SearchExpand wired into the shell.
+**How it was done:** spec `docs/superpowers/specs/2026-12-17-phase-1b-motion-lab-design.md`; tests written first for each component. Tests: ui 110, web 49, api 5, shared 5 (169).
+**Where (files/components):** `packages/ui/src/motion/*`, `packages/ui/.storybook/*`, `apps/web/src/shell/{Dock,TabBar,AppShell}.tsx`, `apps/web/src/index.css` (`@source` for the ui package).
+**Why this approach:** D-012.
+**Challenges faced:** the web app's Tailwind did not scan `packages/ui`, so the search results panel lost its positioning classes until `@source` was added. Test run times grew (jsdom plus a running Storybook), so long runs need generous timeouts.
+**Verified in the browser:** search opens above the dock and shows "Nothing to search yet"; the toggle shows in the dock; the ink pill glides in the phone tab bar; stories load on 7806.
+**Not verified:** every story's motion by eye (hold-to-confirm, magnetic, velocity tilt, heart wobble were exercised only by tests); no 60 fps trace on a throttled device; reduced motion checked by tests, not by an OS setting; the Storybook build (`build-storybook`) was not run; no GitHub Pages publish (needs a repository setting).
+**Next steps:** Phase 1c (logo, OG image, favicons, landing page, design review).

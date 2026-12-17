@@ -1,5 +1,6 @@
-import { Keyboard, Moon, Sun } from "@phosphor-icons/react";
+import { Keyboard, MagnifyingGlass } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
+import { SearchExpand, SquashToggle } from "@ptp/ui/motion";
 import { MotionConfig } from "motion/react";
 import { useMemo, useState } from "react";
 import { Outlet } from "react-router";
@@ -23,6 +24,7 @@ export function AppShell() {
   const wide = useMediaQuery(WIDE);
   const [helpOpen, setHelpOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const shortcuts = useMemo<Shortcut[]>(
     () => [
@@ -57,7 +59,14 @@ export function AppShell() {
         allowInEditable: true,
         run: sidebar.toggle,
       },
-      { id: "search", keys: "mod+k", label: "Search your library", group: "Navigate" },
+      {
+        id: "search",
+        keys: "mod+k",
+        label: "Search your library",
+        group: "Navigate",
+        allowInEditable: true,
+        run: () => setSearchOpen(true),
+      },
       { id: "new", keys: "alt+n", label: "New idea, poem or chapter", group: "Writing" },
       { id: "save", keys: "mod+s", label: "Save now", group: "Writing" },
       { id: "next", keys: "mod+enter", label: "Start the next chapter", group: "Writing" },
@@ -81,6 +90,8 @@ export function AppShell() {
         <Dock
           theme={theme}
           sidebarOpen={sidebar.open}
+          searchOpen={searchOpen}
+          onSearchOpenChange={setSearchOpen}
           onToggleSidebar={sidebar.toggle}
           onToggleTheme={toggleTheme}
           onShowShortcuts={() => setHelpOpen(true)}
@@ -93,9 +104,25 @@ export function AppShell() {
 
       <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
         <div className="grid gap-1">
-          <button type="button" onClick={toggleTheme} className={ROW}>
-            <Icon icon={theme === "dark" ? Sun : Moon} />
-            {theme === "dark" ? "Switch to Paper (light)" : "Switch to Lamplight (dark)"}
+          <div className={ROW}>
+            <span className="flex-1">Lamplight (dark theme)</span>
+            <SquashToggle
+              label="Lamplight (dark theme)"
+              checked={theme === "dark"}
+              onCheckedChange={toggleTheme}
+            />
+          </div>
+          <button
+            type="button"
+            aria-label="Search"
+            onClick={() => {
+              setMoreOpen(false);
+              setSearchOpen(true);
+            }}
+            className={ROW}
+          >
+            <Icon icon={MagnifyingGlass} />
+            Search
           </button>
           <button
             type="button"
@@ -110,6 +137,12 @@ export function AppShell() {
           </button>
         </div>
       </Sheet>
+
+      {!wide && (
+        <Sheet open={searchOpen} onClose={() => setSearchOpen(false)} title="Search">
+          <SearchExpand groups={[]} alwaysOpen />
+        </Sheet>
+      )}
     </MotionConfig>
   );
 }

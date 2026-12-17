@@ -72,3 +72,12 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 
 - Shell option B: sidebar for sections plus a floating dock for quick actions on tablet and laptop; bottom tab bar on phones. Chosen over sidebar and top bar (A) and dock only (C) for the library feel and Mac-like quick actions.
 - Phase 1 is delivered as 1a (foundations and shell), 1b (Motion Lab) and 1c (brand and landing), each with its own spec, plan and review.
+
+### D-012 · Motion Lab lives in packages/ui on Storybook 11 — accepted (2026-12-17)
+
+- The 10 signature animations are components in `packages/ui/src/motion/` (exported as `@ptp/ui/motion`), with Storybook running inside `packages/ui` on port 7806. No separate app.
+- Storybook 11, not the brief's 8: version 8 does not support this repo's Vite 8.
+- `@radix-ui/react-dropdown-menu` backs OriginMenu. dnd-kit waits for the shelf; `useVelocityTilt` is a plain hook until then.
+- Reduced motion and coarse-pointer preferences are read through `MotionPrefsProvider` (system setting by default), so Storybook and tests can force them.
+- Three components are live in the shell now: SquashToggle (theme), GlidePill (phone tab bar) and SearchExpand (dock, Ctrl or Cmd+K; empty until real search exists).
+- The web app's Tailwind scans `packages/ui/src` through an `@source` line, otherwise classes used only in the package are never generated.

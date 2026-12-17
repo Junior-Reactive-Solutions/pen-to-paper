@@ -1,5 +1,6 @@
-import { Keyboard, MagnifyingGlass, Moon, Plus, SidebarSimple, Sun } from "@phosphor-icons/react";
+import { Keyboard, Plus, SidebarSimple } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
+import { SearchExpand, SquashToggle } from "@ptp/ui/motion";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import type { Theme } from "../hooks/useTheme";
@@ -36,6 +37,8 @@ function DockButton({ label, onClick, soon, pressed, children }: DockButtonProps
 interface DockProps {
   theme: Theme;
   sidebarOpen: boolean;
+  searchOpen: boolean;
+  onSearchOpenChange: (open: boolean) => void;
   onToggleSidebar: () => void;
   onToggleTheme: () => void;
   onShowShortcuts: () => void;
@@ -44,6 +47,8 @@ interface DockProps {
 export function Dock({
   theme,
   sidebarOpen,
+  searchOpen,
+  onSearchOpenChange,
   onToggleSidebar,
   onToggleTheme,
   onShowShortcuts,
@@ -60,15 +65,19 @@ export function Dock({
       <DockButton label="New" soon>
         <Icon icon={Plus} size="lg" />
       </DockButton>
-      <DockButton label="Search" soon>
-        <Icon icon={MagnifyingGlass} size="lg" />
-      </DockButton>
-      <DockButton
-        label={theme === "dark" ? "Switch to Paper (light)" : "Switch to Lamplight (dark)"}
-        onClick={onToggleTheme}
-      >
-        <Icon icon={theme === "dark" ? Sun : Moon} size="lg" />
-      </DockButton>
+      <SearchExpand
+        groups={[]}
+        placement="above"
+        open={searchOpen}
+        onOpenChange={onSearchOpenChange}
+      />
+      <span className="mx-1 grid h-11 place-items-center">
+        <SquashToggle
+          label="Lamplight (dark theme)"
+          checked={theme === "dark"}
+          onCheckedChange={onToggleTheme}
+        />
+      </span>
       <DockButton label="Keyboard shortcuts" onClick={onShowShortcuts}>
         <Icon icon={Keyboard} size="lg" />
       </DockButton>
