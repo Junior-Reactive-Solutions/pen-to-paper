@@ -1,0 +1,25 @@
+{
+  "name": "@ptp/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx src/migrate.ts",
+    "studio": "drizzle-kit studio --port 7810",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ptp/shared": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16"
+  }
+}

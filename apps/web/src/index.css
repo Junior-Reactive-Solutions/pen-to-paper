@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
+@import "@fontsource-variable/figtree/index.css";
+@import "@fontsource-variable/literata/index.css";
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-page: var(--page);
+  --color-sepia-wash: var(--sepia-wash);
+  --color-sepia-line: var(--sepia-line);
+  --color-sepia-muted: var(--sepia-muted);
+  --color-sepia: var(--sepia);
+  --color-vandyke: var(--vandyke);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-blush: var(--blush);
+  --color-blush-deep: var(--blush-deep);
+  --color-danger: var(--danger);
+  --font-heading: var(--font-display);
+  --font-sans: var(--font-ui);
+  --font-read: var(--font-read);
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-window: var(--radius-window);
+  --shadow-window:
+    0 1px 0 rgb(var(--shadow-tint) / 0.06), 0 24px 60px -24px rgb(var(--shadow-tint) / 0.35);
+  --shadow-card:
+    0 1px 2px rgb(var(--shadow-tint) / 0.08), 0 8px 24px -12px rgb(var(--shadow-tint) / 0.18);
+}
+
+html {
+  background: var(--paper);
+  color: var(--text-body);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+::selection {
+  background: var(--blush);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Paper grain on the desk only, never on text surfaces. */
+.desk {
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .11 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+}
+
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sepia-line) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

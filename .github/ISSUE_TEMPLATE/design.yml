@@ -1,0 +1,16 @@
+name: Design polish
+description: Something looks or feels slightly off
+labels: [design]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What feels off, and where?
+      description: A screenshot helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Screen size
+      options: [Phone, Tablet, Laptop, Large screen]

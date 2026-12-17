@@ -1,0 +1,23 @@
+# Local development services. Ports use the 78xx series (see docs/DECISIONS.md D-001).
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: pen-to-paper-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pentopaper
+      POSTGRES_PASSWORD: pentopaper
+      POSTGRES_DB: pentopaper
+    ports:
+      - "7832:5432"
+    volumes:
+      - pen-to-paper-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pentopaper -d pentopaper"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pen-to-paper-pgdata:
+    name: pen-to-paper-pgdata

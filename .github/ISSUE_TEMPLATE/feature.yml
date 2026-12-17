@@ -1,0 +1,14 @@
+name: Feature
+description: Something new the studio or Reading Room should do
+labels: [feature]
+body:
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would you like to be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it matter?

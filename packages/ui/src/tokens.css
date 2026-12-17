@@ -1,0 +1,76 @@
+/*
+ * Pen to Paper design tokens: "Ink, Sepia & Paper".
+ * Colours come from A Dictionary of Color Combinations (Vol. 1). See docs/DESIGN_SYSTEM.md.
+ * 60 % paper / page, 30 % sepia family, 10 % ink (blush is at most 2 %, inside the 10).
+ * Values are screen translations of the scanned plates; Phase 1 re-verifies them in OKLCH.
+ */
+:root {
+  /* 60 % */
+  --paper: #fcf5ec;
+  --page: #ffffff;
+
+  /* 30 % */
+  --sepia-wash: #f4e4d8;
+  --sepia-line: #e2cfbc;
+  --sepia-muted: #8a6a4a;
+  --sepia: #5e3f1b;
+  --vandyke: #493020;
+
+  /* 10 % */
+  --ink: #1d1c21;
+  --ink-soft: #38363a;
+
+  /* inside the 10 %, at most 2 % of a screen */
+  --blush: #f1bcc4;
+  --blush-deep: #ddb8c2;
+
+  /* semantic (exempt from 60/30/10) */
+  --danger: #a21727;
+
+  /* roles */
+  --bg-desk: var(--paper);
+  --bg-surface: var(--page);
+  --bg-sidebar: var(--sepia-wash);
+  --border-soft: var(--sepia-line);
+  --text-body: var(--sepia);
+  --text-muted: var(--sepia-muted);
+  --text-strong: var(--ink);
+  --action: var(--ink);
+  --action-hover: var(--ink-soft);
+  --on-action: var(--paper);
+  --shadow-tint: 73 48 32;
+
+  /* type */
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-ui: "Figtree Variable", system-ui, sans-serif;
+  --font-read: "Literata Variable", Georgia, serif;
+
+  /* shape */
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-window: 20px;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+
+  color-scheme: light;
+}
+
+/* Lamplight (dark): 60 % night ink, 30 % deep sepia, 10 % paper accent. Wired to a toggle in Phase 1. */
+:root[data-theme="dark"] {
+  --paper: #1c1916;
+  --page: #2b221b;
+  --sepia-wash: #3a2c21;
+  --sepia-line: #4a3a2d;
+  --sepia-muted: #edd4ad;
+  --sepia: #f3e9dc;
+  --vandyke: #f3e9dc;
+  --ink: #f3e9dc;
+  --ink-soft: #e2cfbc;
+  --on-action: #1c1916;
+  --shadow-tint: 0 0 0;
+  color-scheme: dark;
+}

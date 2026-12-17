@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+dist
+.turbo
+coverage
+packages/db/drizzle
+docs/MASTER_PROMPT.md

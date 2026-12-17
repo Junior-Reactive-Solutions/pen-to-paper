@@ -1,0 +1,151 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+import {
+  BOOK_STATUSES,
+  POEM_GENRES,
+  SECTION_KINDS,
+  SECTION_STATUSES,
+  VISIBILITIES,
+} from "@ptp/shared";
+
+/*
+ * Phase 0 schema: content tables only.
+ * `author_id` is a plain uuid for now; the foreign key to Better Auth's user table is added in Phase 2.
+ */
+
+export const poemGenre = pgEnum("poem_genre", POEM_GENRES);
+export const bookStatus = pgEnum("book_status", BOOK_STATUSES);
+export const sectionKind = pgEnum("section_kind", SECTION_KINDS);
+export const sectionStatus = pgEnum("section_status", SECTION_STATUSES);
+export const visibility = pgEnum("visibility", VISIBILITIES);
+
+const id = () =>
+  uuid("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`);
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updatedAt = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
+const deletedAt = () => timestamp("deleted_at", { withTimezone: true });
+
+export const books = pgTable(
+  "books",
+  {
+    id: id(),
+    authorId: uuid("author_id").notNull(),
+    title: text("title").notNull(),
+    subtitle: text("subtitle"),
+    slug: text("slug").notNull(),
+    logline: text("logline"),
+    blurb: text("blurb"),
+    genre: text("genre"),
+    tags: text("tags")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    coverStyle: jsonb("cover_style"),
+    status: bookStatus("status").notNull().default("outline"),
+    visibility: visibility("visibility").notNull().default("private"),
+    shelfPosition: integer("shelf_position").notNull().default(0),
+    wordCount: integer("word_count").notNull().default(0),
+    priceCents: integer("price_cents"),
+    currency: text("currency"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [
+    uniqueIndex("books_slug_unique").on(t.slug),
+    index("books_author_idx").on(t.authorId, t.shelfPosition),
+  ],
+);
+
+/** Chapters, prologue, interludes and epilogue of a book. `synopsis` is the short "presumed description". */
+export const sections = pgTable(
+  "sections",
+  {
+    id: id(),
+    bookId: uuid("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    kind: sectionKind("kind").notNull().default("chapter"),
+    number: integer("number"),
+    position: integer("position").notNull().default(0),
+    title: text("title").notNull().default(""),
+    synopsis: text("synopsis").notNull().default(""),
+    content: jsonb("content"),
+    contentText: text("content_text").notNull().default(""),
+    wordCount: integer("word_count").notNull().default(0),
+    status: sectionStatus("status").notNull().default("draft"),
+    isFreePreview: boolean("is_free_preview").notNull().default(true),
+    /** Optimistic concurrency: PATCH must send the version it read. */
+    version: integer("version").notNull().default(1),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [index("sections_book_idx").on(t.bookId, t.position)],
+);
+
+export const poems = pgTable(
+  "poems",
+  {
+    id: id(),
+    authorId: uuid("author_id").notNull(),
+    title: text("title").notNull().default(""),
+    slug: text("slug").notNull(),
+    genre: poemGenre("genre").notNull().default("emotional"),
+    content: jsonb("content"),
+    contentText: text("content_text").notNull().default(""),
+    /** Background media, preset, overlay, blur, focal point, ornament, template, font, alignment. */
+    aesthetic: jsonb("aesthetic"),
+    status: sectionStatus("status").notNull().default("draft"),
+    visibility: visibility("visibility").notNull().default("private"),
+    isFavourite: boolean("is_favourite").notNull().default(false),
+    version: integer("version").notNull().default(1),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [
+    uniqueIndex("poems_slug_unique").on(t.slug),
+    index("poems_author_genre_idx").on(t.authorId, t.genre),
+  ],
+);
+
+export const ideas = pgTable(
+  "ideas",
+  {
+    id: id(),
+    authorId: uuid("author_id").notNull(),
+    title: text("title").notNull().default(""),
+    body: jsonb("body"),
+    tags: text("tags")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    ribbon: text("ribbon"),
+    isFavourite: boolean("is_favourite").notNull().default(false),
+    bookId: uuid("book_id").references(() => books.id, { onDelete: "set null" }),
+    poemId: uuid("poem_id").references(() => poems.id, { onDelete: "set null" }),
+    position: integer("position").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [index("ideas_author_idx").on(t.authorId, t.position)],
+);
