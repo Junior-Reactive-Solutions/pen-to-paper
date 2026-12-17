@@ -34,3 +34,14 @@ Fraunces (display), Figtree (UI), Literata (manuscript and reader). Self-hosted 
 ## Status
 
 Phase 0: tokens and fonts wired into the web app shell. Phase 1 re-verifies every value in OKLCH and checks contrast.
+
+## Phase 1a additions (2026-12-17)
+
+- Colours are OKLCH. `packages/ui/src/palette.ts` is the source of truth, and `palette.test.ts` checks AA contrast in both themes and that `tokens.css` matches.
+- `--sepia-muted` is now `oklch(51.4% 0.062 66)` (`#806040`), so secondary text reaches 4.6:1 on the sidebar wash.
+- Lamplight has its own `--danger`, `oklch(70.5% 0.171 22.5)`, because the Paper red is unreadable on dark surfaces.
+- `--on-blush` is the text colour on blush and stays ink in both themes.
+- Role variables are `--fg-body`, `--fg-muted` and `--fg-strong` (renamed from `--text-*` to stay clear of Tailwind's type-size namespace).
+- Type scale: `text-caption` 12, `text-small` 14, `text-body` 16, `text-reading` 19 (Literata, 1.7), `text-heading` 22, `text-title` 32, `text-display` 36 to 48.
+- Icons go through `<Icon>` from `@ptp/ui/Icon` (16, 20 or 24px; hidden from screen readers unless labelled).
+- Shell: sidebar and dock from 768px; tab bar with a More sheet below. Every dialog uses `Sheet` (centred card from 768px, bottom sheet on phones).

@@ -61,3 +61,13 @@ Newest entry last. Format is defined in `docs/MASTER_PROMPT.md`, Section 7.
 **Two deploy fixes:** (1) `functions` in `vercel.json` was validated before the build created the file, so it was removed. (2) Vercel ignores function files generated into `api/` during the build, so a small `api/index.js` is committed and re-exports `apps/api/dist/vercel.js`.
 **Open item:** Vercel Authentication (deployment protection) is on, so the deployment URL asks visitors to sign in. It must be turned off before the Reading Room is public (author's decision). `pen-to-paper.vercel.app` belongs to someone else; the project's own URL is `pen-to-paper-git-main-junior-reactives-projects.vercel.app` until a domain is chosen.
 **Next steps:** Phase 1 (design system and Motion Lab), starting with the brainstorming skill.
+
+### 2026-12-17 — Phase 1a: tokens, type scale, icons, app shell
+
+**What was done:** colour tokens moved to OKLCH with a tested AA contrast rule for both themes; type scale; `Icon` wrapper; the studio shell (sidebar and floating dock from 768px, tab bar with a More sheet on phones); a shared `Sheet` dialog; routes for Library, Poems, Creative Box, Reading Room and a not-found page. The progress page stays at `/` until Phase 1c.
+**How it was done:** test first, task by task, from `docs/superpowers/plans/2026-12-17-phase-1a-foundations-shell.md` (spec: `docs/superpowers/specs/2026-12-17-phase-1a-foundations-shell-design.md`). `packages/ui` gained Vitest, `color.ts`, `palette.ts`, `Icon.tsx`. react-router layout route `AppShell` owns theme, sidebar state and shortcuts. Tests: ui 74, web 45, api 5, shared 5 (129 in all).
+**Where (files/components):** `packages/ui/src/{color,palette,Icon,tokens.css}`, `apps/web/src/shell/*`, `apps/web/src/pages/*`, `apps/web/src/hooks/{useMediaQuery,useSidebar}.ts`, `apps/web/src/App.tsx`, `apps/web/src/main.tsx`.
+**Why this approach:** D-010 (palette) and D-011 (shell B, Phase 1 split).
+**Challenges faced:** see C-002 (contrast gaps) and C-003 (jsdom file URLs).
+**Verified in the browser:** 1280 and 768 (sidebar, dock, active section) and 375 (tab bar, More bottom sheet, focus back on More after Escape) in Paper and Lamplight; not-found page; no horizontal overflow; no new console errors after a clean reload. Reduced motion relies on `MotionConfig reducedMotion="user"` and the existing CSS rule; it was not emulated in the browser pane.
+**Next steps:** Phase 1b, the Motion Lab (10 motion components, Storybook on 7806), starting with its own spec.

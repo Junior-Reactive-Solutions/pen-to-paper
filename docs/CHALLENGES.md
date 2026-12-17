@@ -9,4 +9,17 @@ Format: **Problem** · Context · Solutions tried · Solution chosen · Status.
 - **Problem:** the PDF is a compressed scan (JPEG 2000 colour layer + JBIG2 text mask). The PDF page renderer was missing (`pdftoppm`), and `pypdf` could not decode the JBIG2 masks.
 - **Tried:** standard page rendering (failed: no poppler); extracting the largest image per page (gave the masked foreground layer, unusable).
 - **Chosen:** extracted only the low-resolution JPEG 2000 background layer per page (it holds the flat colour swatches), built contact sheets of all 356 pages, read colour names and CMYK values from the OCR text layer, and white-balanced sampled swatches against the scanned paper colour.
-- **Status:** resolved. Hex values are screen translations and must be re-verified in OKLCH in Phase 1 (color-expert skill).
+- **Status:** resolved. Re-verified in OKLCH in Phase 1a: `palette.ts` holds the values and `palette.test.ts` checks contrast and token sync.
+
+### C-002 · Palette contrast gaps found in OKLCH (2026-12-17)
+
+- **Problem:** measured in OKLCH, three text pairs fell below WCAG AA (4.5:1): muted sepia on the sidebar wash (3.99), ink on blush in Lamplight (ink turns light there), and the danger red on dark surfaces.
+- **Tried:** keeping the plate values and limiting where muted text appears (fragile, easy to break later).
+- **Chosen:** darken `--sepia-muted` to `oklch(51.4% 0.062 66)` (4.61), add `--on-blush` fixed at the light ink value, and give Lamplight its own `--danger` (`oklch(70.5% 0.171 22.5)`, 5.5 or more). A test now fails if any text pair drops below 4.5 in either theme.
+- **Status:** resolved.
+
+### C-003 · `import.meta.url` under jsdom (2026-12-17)
+
+- **Problem:** the token sync test reads `tokens.css` from disk, but under the jsdom test environment `import.meta.url` is not a `file:` URL, so `fileURLToPath` threw.
+- **Chosen:** run that one test file in the Node environment (`// @vitest-environment node`); it needs no DOM.
+- **Status:** resolved.
