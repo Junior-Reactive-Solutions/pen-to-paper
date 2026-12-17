@@ -62,3 +62,13 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - The app keeps the Mac-like feel (rounded surfaces, sidebar, springs, spacing) but has no title bar or traffic-light buttons: it runs in a Windows browser, where they would do nothing.
 - Shortcuts use `mod` (Ctrl on Windows, Command on Mac). Copy, cut, paste, select all, undo, redo, find, print and the tab and window keys are protected in code (`apps/web/src/lib/shortcuts.ts`): registering one throws, and the engine never calls `preventDefault` on them. App shortcuts do not fire while typing unless they opt in and carry `mod`.
 - Wired now: `?` and `mod+/` (help sheet), `mod+.` (Paper or Lamplight), `mod+\` (sidebar). Listed as coming soon: `mod+k` search, `alt+n` new, `mod+s` save now, `mod+enter` next chapter. Avoided because the browser owns them: `mod+shift+i`, `mod+n`, `mod+t`, `mod+w`.
+
+### D-010 · Palette signed off, with blush — accepted (2026-12-17)
+
+- The author approved "Ink, Sepia & Paper" with the blush accent kept to 2 % of a screen at most (heart, small highlights). Settles D-006 item 7.
+- Contrast checked: every main text pair passes AA in both themes, except `--sepia-muted` on `--sepia-wash` (3.99:1). Phase 1a darkens `--sepia-muted` until it passes.
+
+### D-011 · Shell is sidebar and dock; Phase 1 split in three — accepted (2026-12-17)
+
+- Shell option B: sidebar for sections plus a floating dock for quick actions on tablet and laptop; bottom tab bar on phones. Chosen over sidebar and top bar (A) and dock only (C) for the library feel and Mac-like quick actions.
+- Phase 1 is delivered as 1a (foundations and shell), 1b (Motion Lab) and 1c (brand and landing), each with its own spec, plan and review.
