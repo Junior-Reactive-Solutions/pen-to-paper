@@ -336,7 +336,9 @@ export function ManuscriptEditor({
   const counts = useEditorState({
     editor,
     selector: (s) => {
-      const text = s.editor?.getText() ?? "";
+      // Tiptap can run this while the editor is being torn down or before its schema exists.
+      const doc = s.editor && !s.editor.isDestroyed ? s.editor.state?.doc : undefined;
+      const text = doc ? doc.textBetween(0, doc.content.size, " ") : "";
       return { words: text.split(/\s+/).filter(Boolean).length, characters: text.length };
     },
   });

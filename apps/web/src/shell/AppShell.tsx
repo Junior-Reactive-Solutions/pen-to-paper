@@ -3,7 +3,7 @@ import { Icon } from "@ptp/ui/Icon";
 import { SearchExpand, SquashToggle } from "@ptp/ui/motion";
 import { MotionConfig } from "motion/react";
 import { useMemo, useState } from "react";
-import { Outlet } from "react-router";
+import { Outlet, useNavigate } from "react-router";
 import { ShortcutSheet } from "../components/ShortcutSheet";
 import { useMediaQuery, WIDE } from "../hooks/useMediaQuery";
 import { usePageMeta } from "../hooks/usePageMeta";
@@ -21,6 +21,7 @@ const ROW =
   "flex w-full items-center gap-3 rounded-control px-3 py-3 text-left text-body text-sepia hover:bg-sepia-wash";
 
 export function AppShell() {
+  const navigate = useNavigate();
   usePageMeta({ title: "Studio | Pen to Paper", noindex: true });
   const { theme, toggle: toggleTheme } = useTheme();
   const sidebar = useSidebar();
@@ -96,6 +97,7 @@ export function AppShell() {
           sidebarOpen={sidebar.open}
           searchOpen={searchOpen}
           searchGroups={search.groups}
+          onSearchSelect={(path) => navigate(path)}
           searchEmptyText={search.emptyText}
           onSearchQuery={search.onQueryChange}
           onSearchOpenChange={setSearchOpen}
@@ -151,7 +153,10 @@ export function AppShell() {
             groups={search.groups}
             emptyText={search.emptyText}
             onQueryChange={search.onQueryChange}
-            onSelect={() => setSearchOpen(false)}
+            onSelect={(path) => {
+              navigate(path);
+              setSearchOpen(false);
+            }}
             alwaysOpen
           />
         </Sheet>

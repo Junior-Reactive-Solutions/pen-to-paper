@@ -1,3 +1,4 @@
+import { Trash } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
 import { NavLink } from "react-router";
 import { NibMark } from "../components/NibMark";
@@ -36,6 +37,15 @@ export function Sidebar() {
           ))}
         </ul>
       </nav>
+      <NavLink
+        to="/trash"
+        className={({ isActive }) =>
+          `mt-auto flex items-center gap-3 rounded-control px-3 py-2 text-small font-medium ${isActive ? "bg-page text-ink shadow-card" : "text-sepia hover:bg-page/60"}`
+        }
+      >
+        <Icon icon={Trash} />
+        Trash
+      </NavLink>
     </aside>
   );
 }

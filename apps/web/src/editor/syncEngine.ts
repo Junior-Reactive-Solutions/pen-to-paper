@@ -1,6 +1,8 @@
 import type { Draft, DraftStore } from "./draftStore";
 
 export interface RemoteChapter {
+  /** The book this chapter belongs to, when the server says so. */
+  bookId?: string;
   id: string;
   title: string;
   content: unknown;

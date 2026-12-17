@@ -108,3 +108,11 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **The sync engine takes its store and remote as arguments** and is tested against an in-memory store, because fake timers freeze fake-indexeddb; the Dexie store has its own test file.
 - Backups of discarded versions live on the device only for now; showing them in a revisions browser is 3c.
 - Tiptap v3, loaded lazily. Scene break is a horizontal rule drawn as three asterisks. Word counts come from the editor text, not the CharacterCount extension (which reported 0 until the first edit).
+
+### D-016 · Story Notes as a table; reorder by buttons; Playwright through installed Chrome — accepted (2026-12-17)
+
+- **Notes** are their own table (`notes`, unique on book and kind) with the five kinds fixed in `@ptp/shared`. A JSON column on books was rejected: separate rows mean one note saving never overwrites another.
+- **Reorder** uses up and down buttons, not drag. They work by keyboard and screen reader and cannot mis-drop; drag can be layered on later.
+- **End-to-end test** (`pnpm e2e`) drives the Chrome or Edge already on the machine through `playwright-core`, as the brand script does, so nothing is downloaded. It needs the dev servers and a local seeded author, so it is not in CI; CI keeps lint, typecheck, unit tests and build.
+- **Studio gate** lives in the router (`RequireAuthor`), checking `/api/studio/me` once a minute; pages still handle a 401 themselves, so a session expiring mid-write keeps the words and says "Sign in to sync".
+- The studio progress page (`/studio`) stays open to visitors; it shows only the roadmap.

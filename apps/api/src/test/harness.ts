@@ -39,7 +39,7 @@ export async function createHarness(extra: Partial<Parameters<typeof createApp>[
   const { db, client } = createDb(TEST_DATABASE_URL, { max: 5 });
   const wipe = () =>
     db.execute(
-      sql`truncate "user", "books", "poems", "ideas", "likes", "revisions" restart identity cascade`,
+      sql`truncate "user", "books", "poems", "ideas", "likes", "revisions", "notes" restart identity cascade`,
     );
   await wipe();
   let signedIn: { id: string; call: Caller } | undefined;

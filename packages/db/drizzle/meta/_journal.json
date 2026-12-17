@@ -15,6 +15,13 @@
       "when": 1797526775035,
       "tag": "0001_medical_hulk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797533188002,
+      "tag": "0002_misty_mystique",
+      "breakpoints": true
     }
   ]
 }

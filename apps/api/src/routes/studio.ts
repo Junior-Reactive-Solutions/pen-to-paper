@@ -6,6 +6,7 @@ import type { Auth } from "../auth";
 import { endpoint, HttpError, Row } from "./common";
 import { registerLibrary } from "./library";
 import { searchWorks } from "./search";
+import { registerWorkspace } from "./workspace";
 import { registerWriting } from "./writing";
 
 export interface CloudinaryConfig {
@@ -51,6 +52,7 @@ export function registerStudio(
 
   registerLibrary(app, db);
   registerWriting(app, db);
+  registerWorkspace(app, db);
 
   endpoint(app, {
     method: "get",

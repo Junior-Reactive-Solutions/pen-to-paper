@@ -40,6 +40,8 @@ interface DockProps {
   sidebarOpen: boolean;
   searchOpen: boolean;
   searchGroups?: readonly SearchGroup[];
+  /** Called with the path of the chosen result. */
+  onSearchSelect?: (path: string) => void;
   searchEmptyText?: string;
   onSearchQuery?: (q: string) => void;
   onSearchOpenChange: (open: boolean) => void;
@@ -53,6 +55,7 @@ export function Dock({
   sidebarOpen,
   searchOpen,
   searchGroups = [],
+  onSearchSelect,
   searchEmptyText,
   onSearchQuery,
   onSearchOpenChange,
@@ -76,7 +79,10 @@ export function Dock({
         groups={searchGroups}
         emptyText={searchEmptyText}
         onQueryChange={onSearchQuery}
-        onSelect={() => onSearchOpenChange(false)}
+        onSelect={(path) => {
+          onSearchSelect?.(path);
+          onSearchOpenChange(false);
+        }}
         placement="above"
         open={searchOpen}
         onOpenChange={onSearchOpenChange}

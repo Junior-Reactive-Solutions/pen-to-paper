@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import { NibMark } from "../components/NibMark";
 import { usePageMeta } from "../hooks/usePageMeta";
@@ -10,6 +11,7 @@ const FIELD =
 export function SignIn() {
   usePageMeta({ title: "Sign in | Pen to Paper", noindex: true });
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -21,8 +23,11 @@ export function SignIn() {
     setError(null);
     const result = await signIn(email.trim(), password);
     setBusy(false);
-    if (result.ok) navigate("/library");
-    else setError(result.message);
+    if (result.ok) {
+      // Forget "signed out" so the studio does not send her straight back here.
+      queryClient.removeQueries({ queryKey: ["me"] });
+      navigate("/library");
+    } else setError(result.message);
   }
 
   return (

@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import {
   BOOK_STATUSES,
+  NOTE_KINDS,
   POEM_GENRES,
   SECTION_KINDS,
   SECTION_STATUSES,
@@ -28,6 +29,7 @@ export const bookStatus = pgEnum("book_status", BOOK_STATUSES);
 export const sectionKind = pgEnum("section_kind", SECTION_KINDS);
 export const sectionStatus = pgEnum("section_status", SECTION_STATUSES);
 export const visibility = pgEnum("visibility", VISIBILITIES);
+export const noteKind = pgEnum("note_kind", NOTE_KINDS);
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -233,4 +235,20 @@ export const likes = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("likes_unique").on(t.targetType, t.targetId, t.deviceHash)],
+);
+
+/** Story Notes: one text per kind per book (plot, summary, characters, world, research). */
+export const notes = pgTable(
+  "notes",
+  {
+    id: id(),
+    bookId: uuid("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    kind: noteKind("kind").notNull(),
+    body: text("body").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("notes_book_kind").on(t.bookId, t.kind)],
 );

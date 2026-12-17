@@ -31,3 +31,7 @@ export type SectionStatus = (typeof SECTION_STATUSES)[number];
 
 export const VISIBILITIES = ["private", "unlisted", "public"] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
+
+/** The five Story Notes every book has. */
+export const NOTE_KINDS = ["plot", "summary", "characters", "world", "research"] as const;
+export type NoteKind = (typeof NOTE_KINDS)[number];

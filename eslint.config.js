@@ -25,4 +25,9 @@ export default tseslint.config(
     files: ["apps/api/src/**/*.test.ts"],
     rules: { "@typescript-eslint/no-explicit-any": "off" },
   },
+  {
+    // Node scripts; the end-to-end one also runs small functions inside the browser page.
+    files: ["scripts/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 );

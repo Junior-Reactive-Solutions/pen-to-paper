@@ -1,5 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { ProgressButton } from "@ptp/ui/motion";
+import { Link, useNavigate, useParams } from "react-router";
+import { HistorySheet } from "../features/HistorySheet";
+import { api } from "../lib/http";
 import { createDraftStore, type Draft, type DraftStore } from "../editor/draftStore";
 import { createRemote, fetchChapter, SignInRequiredError } from "../editor/remote";
 import { SaveStatus } from "../editor/SaveStatus";
@@ -39,6 +42,8 @@ export function WritePage(props: Props) {
 }
 
 function WriteChapter({ id, store, remote, syncDelayMs }: Props & { id: string }) {
+  const navigate = useNavigate();
+  const [bookId, setBookId] = useState<string>();
   const [phase, setPhase] = useState<Phase>("loading");
   const [draft, setDraft] = useState<Draft>();
   const [title, setTitle] = useState("");
@@ -46,6 +51,7 @@ function WriteChapter({ id, store, remote, syncDelayMs }: Props & { id: string }
   const [conflict, setConflict] = useState<RemoteChapter>();
   const [editorKey, setEditorKey] = useState(0);
   const engine = useRef<SyncEngine>(undefined);
+  const bookRef = useRef<string>(undefined);
   const latest = useRef<EditFields>({ title: "", content: null, contentText: "" });
 
   usePageMeta({ title: `${title || "Chapter"} | Pen to Paper`, noindex: true });
@@ -63,12 +69,17 @@ function WriteChapter({ id, store, remote, syncDelayMs }: Props & { id: string }
       setStatus(s);
       setConflict(e.conflict());
     });
-    e.open(() => fetchChapter(id))
+    e.open(async () => {
+      const chapter = await fetchChapter(id);
+      bookRef.current = chapter.bookId;
+      return chapter;
+    })
       .then((d) => {
         if (cancelled) return;
         latest.current = { title: d.title, content: d.content, contentText: d.contentText };
         setDraft(d);
         setTitle(d.title);
+        setBookId(bookRef.current);
         setStatus(e.status());
         setPhase("ready");
         if (d.dirty) void e.retryNow(); // words left over from an earlier visit go up now
@@ -104,6 +115,19 @@ function WriteChapter({ id, store, remote, syncDelayMs }: Props & { id: string }
     setTitle(adopted.title);
     setConflict(undefined);
     setEditorKey((k) => k + 1);
+  }
+
+  async function finish() {
+    const e = engine.current;
+    await e?.retryNow(); // the words must be on the server before the chapter is marked finished
+    if (e?.status() === "conflict") throw new Error("Resolve the conflict first.");
+    if (e && e.status() !== "saved") throw new Error("Wait until the chapter is saved.");
+    const res = await api<{ next: { id: string } | null }>(`/studio/sections/${id}/finish`, {
+      method: "POST",
+    });
+    navigate(
+      res.next ? `/studio/chapters/${res.next.id}` : bookId ? `/library/${bookId}` : "/library",
+    );
   }
 
   if (phase === "loading") {
@@ -167,6 +191,21 @@ function WriteChapter({ id, store, remote, syncDelayMs }: Props & { id: string }
         </div>
       )}
 
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-2">
+          {bookId && (
+            <Link to={`/library/${bookId}`} className={BUTTON}>
+              Back to the book
+            </Link>
+          )}
+          <HistorySheet sectionId={id} onRestored={() => navigate(0)} />
+        </div>
+        <ProgressButton
+          label="Finish and next chapter"
+          workingLabel="Finishing"
+          onAction={finish}
+        />
+      </div>
       <Suspense fallback={<p className="text-body text-sepia">Opening the page…</p>}>
         <ManuscriptEditor
           key={`${id}:${editorKey}`}

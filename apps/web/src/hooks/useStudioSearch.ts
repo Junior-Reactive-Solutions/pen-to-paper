@@ -15,13 +15,25 @@ const SIGN_IN = "Sign in to search your work";
 function toGroups(f: Found): SearchGroup[] {
   const label = (t: string) => t || "Untitled";
   return [
-    { label: "Novels", items: f.novels.map((n) => ({ id: n.id, label: label(n.title) })) },
+    {
+      label: "Novels",
+      items: f.novels.map((n) => ({ id: `/library/${n.id}`, label: label(n.title) })),
+    },
     {
       label: "Chapters",
-      items: f.chapters.map((c) => ({ id: c.id, label: `${label(c.title)} (${c.bookTitle})` })),
+      items: f.chapters.map((c) => ({
+        id: `/studio/chapters/${c.id}`,
+        label: `${label(c.title)} (${c.bookTitle})`,
+      })),
     },
-    { label: "Poems", items: f.poems.map((p) => ({ id: p.id, label: label(p.title) })) },
-    { label: "Ideas", items: f.ideas.map((i) => ({ id: i.id, label: label(i.title) })) },
+    {
+      label: "Poems",
+      items: f.poems.map((p) => ({ id: `/poems#${p.id}`, label: label(p.title) })),
+    },
+    {
+      label: "Ideas",
+      items: f.ideas.map((i) => ({ id: `/ideas#${i.id}`, label: label(i.title) })),
+    },
   ].filter((g) => g.items.length > 0);
 }
 

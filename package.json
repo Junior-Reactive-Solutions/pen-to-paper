@@ -21,7 +21,8 @@
     "db:migrate": "pnpm --filter @ptp/db migrate",
     "db:studio": "pnpm --filter @ptp/db studio",
     "build:vercel": "pnpm --filter @ptp/api build && pnpm --filter @ptp/web build",
-    "brand": "node scripts/brand/build.mjs"
+    "brand": "node scripts/brand/build.mjs",
+    "e2e": "node scripts/e2e/writing-flow.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

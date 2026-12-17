@@ -10,6 +10,7 @@ export class SignInRequiredError extends Error {
 
 interface ApiSection {
   id: string;
+  bookId?: string;
   title: string;
   content: unknown;
   contentText: string;
@@ -18,6 +19,7 @@ interface ApiSection {
 
 const toRemote = (s: ApiSection): RemoteChapter => ({
   id: s.id,
+  bookId: s.bookId,
   title: s.title,
   content: s.content,
   contentText: s.contentText,

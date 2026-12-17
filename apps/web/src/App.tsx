@@ -5,6 +5,11 @@ import { WritePage } from "./pages/WritePage";
 import { NotFound } from "./pages/NotFound";
 import { SectionPage } from "./pages/SectionPage";
 import { StudioProgress } from "./pages/StudioProgress";
+import { BookWorkspace } from "./pages/BookWorkspace";
+import { CreativeBox } from "./pages/CreativeBox";
+import { Library } from "./pages/Library";
+import { TrashPage } from "./pages/TrashPage";
+import { RequireAuthor } from "./features/RequireAuthor";
 import { AppShell } from "./shell/AppShell";
 
 export function App() {
@@ -14,31 +19,19 @@ export function App() {
       <Route path="sign-in" element={<SignIn />} />
       <Route element={<AppShell />}>
         <Route path="studio" element={<StudioProgress />} />
-        <Route path="studio/chapters/:id" element={<WritePage />} />
-        <Route
-          path="library"
-          element={
-            <SectionPage
-              title="Library"
-              blurb="Your novels will live on this shelf, covers facing out."
-            />
-          }
-        />
+        <Route element={<RequireAuthor />}>
+          <Route path="studio/chapters/:id" element={<WritePage />} />
+          <Route path="library" element={<Library />} />
+          <Route path="library/:id" element={<BookWorkspace />} />
+          <Route path="ideas" element={<CreativeBox />} />
+          <Route path="trash" element={<TrashPage />} />
+        </Route>
         <Route
           path="poems"
           element={
             <SectionPage
               title="Poems"
               blurb="Poems sorted by genre, each with its own background."
-            />
-          }
-        />
-        <Route
-          path="ideas"
-          element={
-            <SectionPage
-              title="Creative Box"
-              blurb="Ideas, plots and summaries, kept until you need them."
             />
           }
         />

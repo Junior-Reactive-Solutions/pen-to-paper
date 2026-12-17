@@ -1,13 +1,16 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 
 function openSearch() {
   render(
-    <MemoryRouter initialEntries={["/library"]}>
-      <App />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={["/poems"]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
   fireEvent.keyDown(window, { key: "k", ctrlKey: true });
   return screen.getByRole("combobox", { name: "Search" });

@@ -37,3 +37,4 @@ Thumbs.db
 npm-debug.log*
 pnpm-debug.log*
 
+e2e-failure.png

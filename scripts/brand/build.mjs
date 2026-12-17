@@ -1,4 +1,3 @@
-/* global document, console */
 // Renders the brand images (favicons, app icons, Open Graph cards) from the design tokens.
 // Run: pnpm brand. Needs Chrome or Edge installed; no download. Output goes to apps/web/public.
 import { chromium } from "playwright-core";

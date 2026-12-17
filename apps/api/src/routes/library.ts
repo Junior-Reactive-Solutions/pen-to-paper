@@ -1,5 +1,5 @@
 import { z, type OpenAPIHono } from "@hono/zod-openapi";
-import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, isNotNull, isNull, sql } from "drizzle-orm";
 import { books, revisions, sections, type Database } from "@ptp/db";
 import { BOOK_STATUSES, SECTION_KINDS, SECTION_STATUSES, VISIBILITIES } from "@ptp/shared";
 import { uniqueSlug, wordCount } from "../util";
@@ -135,7 +135,10 @@ export function registerLibrary(app: OpenAPIHono, db: Database) {
     query: z.object({ status: z.enum(BOOK_STATUSES).optional() }),
     handler: async ({ c, query }) =>
       db
-        .select()
+        .select({
+          ...getTableColumns(books),
+          chapterCount: sql<number>`(select count(*)::int from sections s where s.book_id = "books"."id" and s.deleted_at is null and s.kind = 'chapter')`,
+        })
         .from(books)
         .where(
           and(

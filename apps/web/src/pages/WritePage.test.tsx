@@ -1,5 +1,6 @@
 import "fake-indexeddb/auto";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDraftStore } from "../editor/draftStore";
@@ -21,14 +22,16 @@ const reply = (status: number, body: unknown) => new Response(JSON.stringify(bod
 function open(fetchMock: ReturnType<typeof vi.fn>) {
   vi.stubGlobal("fetch", fetchMock);
   return render(
-    <MemoryRouter initialEntries={["/studio/chapters/c1"]}>
-      <Routes>
-        <Route
-          path="/studio/chapters/:id"
-          element={<WritePage store={createDraftStore(`w-${Math.random()}`)} syncDelayMs={50} />}
-        />
-      </Routes>
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={["/studio/chapters/c1"]}>
+        <Routes>
+          <Route
+            path="/studio/chapters/:id"
+            element={<WritePage store={createDraftStore(`w-${Math.random()}`)} syncDelayMs={50} />}
+          />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
@@ -39,7 +42,7 @@ describe("Write page", () => {
     open(vi.fn().mockResolvedValue(reply(200, section())));
     expect(await screen.findByDisplayValue("Dusk")).toBeInTheDocument();
     expect(await screen.findByText("The moths gathered.")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveAttribute("data-status", "saved");
+    expect(document.querySelector("[data-status]")!).toHaveAttribute("data-status", "saved");
   });
 
   it("saves a title change to the server with the version it read", async () => {
@@ -55,7 +58,9 @@ describe("Write page", () => {
     expect(url).toBe("/api/studio/sections/c1");
     expect(init.method).toBe("PATCH");
     expect(JSON.parse(init.body)).toMatchObject({ version: 1, title: "Nightfall" });
-    await waitFor(() => expect(screen.getByRole("status")).toHaveAttribute("data-status", "saved"));
+    await waitFor(() =>
+      expect(document.querySelector("[data-status]")!).toHaveAttribute("data-status", "saved"),
+    );
   });
 
   it("says the words are safe on this device when the network drops", async () => {
@@ -66,9 +71,9 @@ describe("Write page", () => {
     open(fetchMock);
     fireEvent.change(await screen.findByDisplayValue("Dusk"), { target: { value: "Nightfall" } });
     await waitFor(() =>
-      expect(screen.getByRole("status")).toHaveAttribute("data-status", "offline"),
+      expect(document.querySelector("[data-status]")!).toHaveAttribute("data-status", "offline"),
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Kept safe on this device");
+    expect(document.querySelector("[data-status]")!).toHaveTextContent("Kept safe on this device");
     expect(screen.getByDisplayValue("Nightfall")).toBeInTheDocument();
   });
 
