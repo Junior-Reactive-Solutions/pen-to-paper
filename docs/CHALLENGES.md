@@ -23,3 +23,9 @@ Format: **Problem** · Context · Solutions tried · Solution chosen · Status.
 - **Problem:** the token sync test reads `tokens.css` from disk, but under the jsdom test environment `import.meta.url` is not a `file:` URL, so `fileURLToPath` threw.
 - **Chosen:** run that one test file in the Node environment (`// @vitest-environment node`); it needs no DOM.
 - **Status:** resolved.
+
+### C-004 · Vite served two copies of React after adding Tiptap (2026-12-17)
+
+- **Symptom:** the chapter page hung on "Opening the page…"; console showed "Outdated Optimize Dep" and "Cannot read properties of null (reading 'useRef')".
+- **Cause:** installing new dependencies while the dev server ran made Vite re-optimise mid-session, leaving the browser with a stale React.
+- **Fix:** restart the web dev server after adding dependencies. No code change needed.

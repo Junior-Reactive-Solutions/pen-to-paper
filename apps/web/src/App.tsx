@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router";
 import { Landing } from "./pages/Landing";
 import { SignIn } from "./pages/SignIn";
+import { WritePage } from "./pages/WritePage";
 import { NotFound } from "./pages/NotFound";
 import { SectionPage } from "./pages/SectionPage";
 import { StudioProgress } from "./pages/StudioProgress";
@@ -13,6 +14,7 @@ export function App() {
       <Route path="sign-in" element={<SignIn />} />
       <Route element={<AppShell />}>
         <Route path="studio" element={<StudioProgress />} />
+        <Route path="studio/chapters/:id" element={<WritePage />} />
         <Route
           path="library"
           element={

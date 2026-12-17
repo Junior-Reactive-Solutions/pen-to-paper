@@ -99,3 +99,12 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **Likes:** a random httpOnly cookie, stored only as a salted SHA-256 hash; one per device.
 - **Rejected for now:** Story Notes table (arrives with the Phase 3 workspace); promoting an idea to a book puts its text in the blurb until then.
 - **Tests run against a real Postgres** (`pentopaper_test`; Docker locally, a service container on CI), not mocks.
+
+### D-015 · Phase 3 split in 3a, 3b, 3c; editor lives in the web app — accepted (2026-12-17)
+
+- 3a editor and local-first saving; 3b library shelf and book workspace; 3c outline, notes, preview, Creative Box, trash screen, command palette. Spec: `docs/superpowers/specs/2026-12-17-phase-3a-editor-local-first-design.md`.
+- Editor code is in `apps/web/src/editor/`, not a separate `packages/editor` yet (the brief's layout). One consumer, so a package would only add build wiring; move it when the poem editor needs to share extensions.
+- **Order of safety:** edit goes to IndexedDB (Dexie) first, then the server. A dirty local copy always wins over the server copy on open. A 409 never auto-resolves: the author picks "Keep my version" (re-saves on the server's version) or "Use the other version" (her text is kept as a local backup first).
+- **The sync engine takes its store and remote as arguments** and is tested against an in-memory store, because fake timers freeze fake-indexeddb; the Dexie store has its own test file.
+- Backups of discarded versions live on the device only for now; showing them in a revisions browser is 3c.
+- Tiptap v3, loaded lazily. Scene break is a horizontal rule drawn as three asterisks. Word counts come from the editor text, not the CharacterCount extension (which reported 0 until the first edit).
