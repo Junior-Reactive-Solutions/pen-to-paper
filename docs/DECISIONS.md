@@ -50,7 +50,7 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **Why:** Render was not usable for the author, and Vercel Functions do not sleep after 15 idle minutes, so the first request of a writing session is not a long wait. One platform for web and API, same origin, one deploy.
 - **How:** `createApp()` is unchanged. `apps/api/src/vercel.ts` exports its fetch handler and tsup bundles it into `/api/index.js` (generated, git-ignored). `vercel.json` rewrites `/api/*` to that function and everything else to the SPA. The database client uses one connection per function instance through Neon's pooled endpoint (`prepare: false`).
 - **Rejected:** Render (unavailable to the user); Next.js API routes (couples the API to the web framework).
-- **Consequence:** Vercel Hobby limits apply (function duration 15 s as configured). Long jobs such as exports and backups belong in GitHub Actions, not in the API.
+- **Consequence:** Vercel Hobby limits apply (function duration Vercel default). Long jobs such as exports and backups belong in GitHub Actions, not in the API.
 
 ### D-008 · Interactive API docs are a themed Swagger UI at `/api/docs` — accepted (2026-12-17)
 
