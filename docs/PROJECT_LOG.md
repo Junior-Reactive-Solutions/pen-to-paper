@@ -139,3 +139,7 @@ Newest entry last. Format is defined in `docs/MASTER_PROMPT.md`, Section 7.
 **Bugs found while verifying:** (1) the word-count selector crashed the editor when Tiptap ran it during teardown (fixed: guarded read); (2) a stale "signed out" answer would have bounced the author back to sign-in after signing in (fixed: cleared on success); (3) page-count grammar; tabs clipped on a phone (now scroll).
 **Not done / not verified:** drag to reorder; inline images with captions; bubble menu, focus and typewriter modes; cover upload against real Cloudinary (no keys; the 503 path is tested); the Neon database has NOT had migrations 0001 or 0002 applied (needs the author's go-ahead), so the deployed studio cannot yet store anything; light theme and 768 not viewed on every screen; the conflict backups kept on the device have no browser yet; Poems screens are Phase 4.
 **Next steps:** author approves migrating Neon and sets the Vercel secrets; then Phase 4 (poems, genres, backgrounds).
+
+### 2026-12-17 — Neon migrated
+
+Migrations 0001 and 0002 applied to the Neon database (with the author's approval). It now has user, session, account, verification, likes, revisions and notes beside the Phase 0 tables. Still needed from the author for the deployed studio: `BETTER_AUTH_SECRET` (and the Cloudinary values) on Vercel, then run the seed with their own password. The Neon password was shown in chat earlier and should be rotated.
