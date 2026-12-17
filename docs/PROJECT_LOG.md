@@ -90,7 +90,7 @@ Newest entry last. Format is defined in `docs/MASTER_PROMPT.md`, Section 7.
 **Where (files/components):** `scripts/brand/build.mjs`, `apps/web/public/*`, `apps/web/index.html`, `apps/web/vite.config.ts`, `apps/web/src/pages/Landing.tsx`, `hooks/usePageMeta.ts`, `App.tsx` routes.
 **Why this approach:** D-013.
 **Challenges faced:** no image library or Python on this machine, solved by rendering HTML in the installed browser; the share image needs an absolute URL before a domain exists.
-**Self-review (not the full design-review skill, and not a Lighthouse run):** landing checked by eye at 1280 and 375 in Paper and Lamplight, no horizontal overflow. Known gaps: the 768 tablet width of the landing page was not viewed; the hero heading leaves a one-word last line on phones; the nib is small inside the share card; the OG tagline repeats the meta description; no Lighthouse or axe run yet.
+**Self-review (not the full design-review skill, and not a Lighthouse run):** landing checked by eye at 1280 and 375 in Paper and Lamplight, no horizontal overflow. Known gaps: the 768 tablet width was viewed and is fine, and the hero heading now uses balanced wrapping; the nib is small inside the share card; the OG tagline repeats the meta description; no Lighthouse or axe run yet.
 **Open items for the author:** pick a domain (then add `og:url` and canonical); Vercel Authentication still blocks visitors and scrapers, so share previews will not work until it is turned off.
 **Next steps:** Phase 1 is complete pending your review. Phase 2 (editor and saving) starts with its own brainstorm.
 

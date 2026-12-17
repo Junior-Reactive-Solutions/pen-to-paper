@@ -82,7 +82,7 @@ export function Landing() {
             className="grid items-end gap-10 pt-10 sm:grid-cols-[1.4fr_1fr] md:pt-20"
           >
             <div>
-              <h1 className="font-heading text-display font-semibold italic leading-[1.05] tracking-tight text-ink">
+              <h1 className="font-heading text-balance text-display font-semibold italic leading-[1.05] tracking-tight text-ink">
                 A little library, written one page at a time.
               </h1>
               <p className="mt-5 max-w-xl text-reading leading-relaxed text-sepia">
