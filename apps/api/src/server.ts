@@ -11,6 +11,7 @@ const app = createApp({ db, webOrigin });
 
 const server = serve({ fetch: app.fetch, port }, (info) => {
   console.log(`Pen to Paper API listening on http://localhost:${info.port}`);
+  console.log(`Interactive docs: http://localhost:${info.port}/api/docs`);
 });
 
 function shutdown() {

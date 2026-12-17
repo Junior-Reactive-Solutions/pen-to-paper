@@ -15,7 +15,6 @@ export default defineConfig({
       "/api": {
         target: `http://localhost:${API_PORT}`,
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ""),
       },
     },
   },

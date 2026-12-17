@@ -1,16 +1,20 @@
-import { Hono } from "hono";
+import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { sql } from "drizzle-orm";
 import type { Database } from "@ptp/db";
-import type { DbHealth, Health } from "@ptp/shared";
+import { healthSchema, type DbHealth, type Health } from "@ptp/shared";
+import { swaggerHtml } from "./docs";
 
 const startedAt = Date.now();
+export const API_VERSION = "0.2.0";
 
 export interface AppDeps {
   db: Database;
-  webOrigin: string;
+  webOrigin?: string;
   version?: string;
+  /** "local" | "preview" | "production" — shown on /api/meta. */
+  environment?: string;
 }
 
 async function checkDb(db: Database): Promise<DbHealth> {
@@ -39,14 +43,63 @@ async function checkDb(db: Database): Promise<DbHealth> {
   }
 }
 
-export function createApp({ db, webOrigin, version = "0.1.0" }: AppDeps) {
-  const app = new Hono();
+const errorSchema = z.object({ error: z.string() });
+
+const healthRoute = createRoute({
+  method: "get",
+  path: "/health",
+  tags: ["System"],
+  summary: "Check the studio is awake",
+  description:
+    "Confirms the API is running and can reach the database. Also used to wake the API before writing starts.",
+  responses: {
+    200: {
+      description: "API and database are healthy",
+      content: { "application/json": { schema: healthSchema } },
+    },
+    503: {
+      description: "API is up but the database is not reachable",
+      content: { "application/json": { schema: healthSchema } },
+    },
+  },
+});
+
+const metaRoute = createRoute({
+  method: "get",
+  path: "/meta",
+  tags: ["System"],
+  summary: "About this API",
+  responses: {
+    200: {
+      description: "Name, version and environment",
+      content: {
+        "application/json": {
+          schema: z.object({
+            name: z.string(),
+            version: z.string(),
+            environment: z.string(),
+            docs: z.string(),
+            spec: z.string(),
+          }),
+        },
+      },
+    },
+  },
+});
+
+export function createApp({
+  db,
+  webOrigin,
+  version = API_VERSION,
+  environment = "local",
+}: AppDeps) {
+  const app = new OpenAPIHono().basePath("/api");
 
   app.use("*", logger());
-  // In production the web app calls /api on its own origin, so CORS is only needed for local tools.
-  app.use("*", cors({ origin: webOrigin, credentials: true }));
+  // The web app calls /api on its own origin, so CORS only matters for local tools.
+  if (webOrigin) app.use("*", cors({ origin: webOrigin, credentials: true }));
 
-  app.get("/health", async (c) => {
+  app.openapi(healthRoute, async (c) => {
     const dbHealth = await checkDb(db);
     const body: Health = {
       status: dbHealth.ok ? "ok" : "degraded",
@@ -59,7 +112,33 @@ export function createApp({ db, webOrigin, version = "0.1.0" }: AppDeps) {
     return c.json(body, dbHealth.ok ? 200 : 503);
   });
 
-  app.notFound((c) => c.json({ error: "Not found" }, 404));
+  app.openapi(metaRoute, (c) =>
+    c.json(
+      {
+        name: "Pen to Paper API",
+        version,
+        environment,
+        docs: "/api/docs",
+        spec: "/api/openapi.json",
+      },
+      200,
+    ),
+  );
+
+  app.doc("/openapi.json", {
+    openapi: "3.1.0",
+    info: {
+      title: "Pen to Paper API",
+      version,
+      description:
+        "The API behind Pen to Paper: a writing studio and little library for novels and poems.\n\nUse **Try it out** on any endpoint to call it from this page.",
+    },
+    tags: [{ name: "System", description: "Health and information about the API itself." }],
+  });
+
+  app.get("/docs", (c) => c.html(swaggerHtml("/api/openapi.json")));
+
+  app.notFound((c) => c.json(errorSchema.parse({ error: "Not found" }), 404));
   app.onError((err, c) => {
     console.error(err);
     return c.json({ error: "Something went wrong on our side." }, 500);

@@ -19,7 +19,8 @@
     "db:down": "docker compose stop db",
     "db:generate": "pnpm --filter @ptp/db generate",
     "db:migrate": "pnpm --filter @ptp/db migrate",
-    "db:studio": "pnpm --filter @ptp/db studio"
+    "db:studio": "pnpm --filter @ptp/db studio",
+    "build:vercel": "pnpm --filter @ptp/api build && pnpm --filter @ptp/web build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
