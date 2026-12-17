@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
+import { App } from "../App";
 import { setViewportWidth } from "../test/viewport";
 import { Dock } from "./Dock";
 import { Sheet } from "./Sheet";
@@ -126,5 +128,74 @@ describe("TabBar", () => {
     );
     fireEvent.click(within(nav).getByRole("button", { name: "More" }));
     expect(onMore).toHaveBeenCalledOnce();
+  });
+});
+
+function renderAppAt(path: string, width = 1280) {
+  setViewportWidth(width);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Promise.reject(new TypeError("offline"))),
+  );
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe("AppShell", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("shows the sidebar and dock on a laptop", () => {
+    renderAppAt("/library");
+    expect(screen.getByRole("navigation", { name: "Studio" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Quick actions" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Sections" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Library" })).toBeInTheDocument();
+  });
+
+  it("shows the tab bar and no sidebar on a phone", () => {
+    renderAppAt("/poems", 390);
+    expect(screen.getByRole("navigation", { name: "Sections" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Studio" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Quick actions" })).not.toBeInTheDocument();
+  });
+
+  it("hides and restores the sidebar with the dock button and Ctrl+\\", () => {
+    renderAppAt("/library");
+    fireEvent.click(screen.getByRole("button", { name: "Show or hide the sidebar" }));
+    expect(screen.queryByRole("navigation", { name: "Studio" })).not.toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "\\", ctrlKey: true });
+    expect(screen.getByRole("navigation", { name: "Studio" })).toBeInTheDocument();
+  });
+
+  it("opens More on a phone with theme and shortcuts", () => {
+    renderAppAt("/library", 390);
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    const more = screen.getByRole("dialog", { name: "More" });
+    expect(within(more).getByRole("button", { name: /Switch to/ })).toBeInTheDocument();
+    expect(within(more).getByRole("button", { name: "Keyboard shortcuts" })).toBeInTheDocument();
+  });
+
+  it("returns focus to the dock after closing the shortcuts sheet", async () => {
+    renderAppAt("/library");
+    const button = screen.getByRole("button", { name: "Keyboard shortcuts" });
+    button.focus();
+    fireEvent.click(button);
+    fireEvent.keyDown(screen.getByRole("dialog", { name: "Keyboard shortcuts" }), {
+      key: "Escape",
+    });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(button).toHaveFocus();
+  });
+
+  it("shows a not-found view for unknown paths", () => {
+    renderAppAt("/nowhere");
+    expect(screen.getByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Go to the studio" })).toHaveAttribute("href", "/");
   });
 });

@@ -77,7 +77,10 @@ export function Sheet({ open, onClose, title, description, children }: SheetProp
             transition={{ type: "spring", stiffness: 500, damping: 32 }}
           >
             {!wide && (
-              <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-sepia-line" />
+              <div
+                aria-hidden="true"
+                className="mx-auto mb-3 h-1 w-10 rounded-full bg-sepia-line"
+              />
             )}
             <div className="mb-1 flex items-start justify-between gap-4">
               <h2 id={titleId} className="font-heading text-heading font-semibold italic text-ink">
