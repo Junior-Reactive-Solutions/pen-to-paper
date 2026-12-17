@@ -4,31 +4,19 @@
     {
       "name": "pen-to-paper-api",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "--filter",
-        "@ptp/api",
-        "dev"
-      ],
+      "runtimeArgs": ["--filter", "@ptp/api", "dev"],
       "port": 7801
     },
     {
       "name": "pen-to-paper-web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "--filter",
-        "@ptp/web",
-        "dev"
-      ],
+      "runtimeArgs": ["--filter", "@ptp/web", "dev"],
       "port": 7800
     },
     {
       "name": "motion-lab",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "--filter",
-        "@ptp/ui",
-        "storybook"
-      ],
+      "runtimeArgs": ["--filter", "@ptp/ui", "storybook"],
       "port": 7806
     }
   ]
