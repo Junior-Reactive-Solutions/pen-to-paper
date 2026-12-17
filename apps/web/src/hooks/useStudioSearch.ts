@@ -28,7 +28,7 @@ function toGroups(f: Found): SearchGroup[] {
     },
     {
       label: "Poems",
-      items: f.poems.map((p) => ({ id: `/poems#${p.id}`, label: label(p.title) })),
+      items: f.poems.map((p) => ({ id: `/poems/${p.id}`, label: label(p.title) })),
     },
     {
       label: "Ideas",

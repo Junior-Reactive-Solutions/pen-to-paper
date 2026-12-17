@@ -6,6 +6,8 @@ export interface Draft {
   title: string;
   content: unknown;
   contentText: string;
+  /** Other fields that travel with the text (a poem's genre and look). */
+  extra?: Record<string, unknown>;
   /** The server version this draft was last in step with. */
   baseVersion: number;
   /** True while there are words here the server does not have. */

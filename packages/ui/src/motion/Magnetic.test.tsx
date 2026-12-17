@@ -14,6 +14,13 @@ describe("magnetOffset", () => {
   });
 });
 
+describe("magnetOffset limit", () => {
+  it("never moves further than maxShift, so the pull stays gentle", () => {
+    const o = magnetOffset(rect, { x: 330, y: 120 }, 200, 1, 9);
+    expect(o).toEqual({ x: 9, y: 0 });
+  });
+});
+
 describe("Magnetic", () => {
   it("is active by default", () => {
     render(

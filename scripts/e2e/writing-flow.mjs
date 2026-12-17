@@ -118,6 +118,29 @@ try {
   );
   ok("preview shows the chapter as a reader would see it");
 
+  // A poem: genre, words, a look, saved to the server.
+  await page.goto(`${BASE}/poems`);
+  await page.getByRole("tab", { name: /Gothic/ }).click();
+  await page.getByRole("button", { name: /New poem/ }).click();
+  await page.waitForURL(/\/poems\/[0-9a-f-]{36}$/);
+  const poemId = page.url().split("/").pop();
+  await page.getByLabel("Poem title").fill("Crypt door");
+  await page.getByLabel("Poem text").fill("Dust remembers\nevery name\n\nthe candle forgot");
+  await page.getByRole("button", { name: "Night sky" }).click();
+  await page.getByRole("button", { name: "Crescent" }).click();
+  await page.locator('[data-status="saved"]').waitFor({ timeout: 15000 });
+  const poem = await page.evaluate(
+    async (id) => (await fetch(`/api/studio/poems/${id}`)).json(),
+    poemId,
+  );
+  assert(poem.genre === "gothic", "genre saved");
+  assert(poem.contentText.includes("every name\n\nthe candle"), "line breaks and stanzas kept");
+  assert(
+    poem.aesthetic?.background?.preset === "night" && poem.aesthetic?.ornament === "crescent",
+    "look saved",
+  );
+  ok("a gothic poem keeps its line breaks, genre and night-sky look");
+
   console.log(`\n${steps.length} steps passed.`);
 } catch (err) {
   console.error(`\nFailed after ${steps.length} steps:`, err.message);

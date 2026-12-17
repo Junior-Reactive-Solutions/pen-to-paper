@@ -48,7 +48,7 @@ function NoteEditor({
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={14}
-        className={`${FIELD} mt-2 resize-y font-[var(--font-read)] leading-relaxed`}
+        className={`${FIELD} mt-2 resize-y font-[family-name:var(--font-read)] leading-relaxed`}
       />
       <p role="status" className="mt-1 min-h-4 text-caption text-sepia">
         {autosaveText(auto.state)}

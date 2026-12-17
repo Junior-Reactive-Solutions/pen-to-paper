@@ -52,7 +52,7 @@ export function Preview({ bookId }: { bookId: string }) {
             )}
           </header>
         )}
-        <div className="ptp-prose-static space-y-4 font-[var(--font-read)] text-reading leading-[1.8] text-ink">
+        <div className="ptp-prose-static space-y-4 font-[family-name:var(--font-read)] text-reading leading-[1.8] text-ink">
           {page.paragraphs.map((p, n) => (
             <p
               key={n}

@@ -156,22 +156,22 @@ describe("AppShell", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("shows the sidebar and dock on a laptop", () => {
-    renderAppAt("/poems");
+    renderAppAt("/reading-room");
     expect(screen.getByRole("navigation", { name: "Studio" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Quick actions" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Sections" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "Poems" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Reading Room" })).toBeInTheDocument();
   });
 
   it("shows the tab bar and no sidebar on a phone", () => {
-    renderAppAt("/poems", 390);
+    renderAppAt("/reading-room", 390);
     expect(screen.getByRole("navigation", { name: "Sections" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Studio" })).not.toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Quick actions" })).not.toBeInTheDocument();
   });
 
   it("hides and restores the sidebar with the dock button and Ctrl+\\", () => {
-    renderAppAt("/poems");
+    renderAppAt("/reading-room");
     fireEvent.click(screen.getByRole("button", { name: "Show or hide the sidebar" }));
     expect(screen.queryByRole("navigation", { name: "Studio" })).not.toBeInTheDocument();
     fireEvent.keyDown(window, { key: "\\", ctrlKey: true });
@@ -179,7 +179,7 @@ describe("AppShell", () => {
   });
 
   it("opens More on a phone with theme and shortcuts", () => {
-    renderAppAt("/poems", 390);
+    renderAppAt("/reading-room", 390);
     fireEvent.click(screen.getByRole("button", { name: "More" }));
     const more = screen.getByRole("dialog", { name: "More" });
     expect(
@@ -190,7 +190,7 @@ describe("AppShell", () => {
   });
 
   it("returns focus to the dock after closing the shortcuts sheet", async () => {
-    renderAppAt("/poems");
+    renderAppAt("/reading-room");
     const button = screen.getByRole("button", { name: "Keyboard shortcuts" });
     button.focus();
     fireEvent.click(button);
@@ -202,21 +202,21 @@ describe("AppShell", () => {
   });
 
   it("opens search with Ctrl+K on a laptop", () => {
-    renderAppAt("/poems");
+    renderAppAt("/reading-room");
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     expect(screen.getByRole("combobox", { name: "Search" })).toBeInTheDocument();
     expect(screen.getByText("Type to search your work")).toBeInTheDocument();
   });
 
   it("opens search in a sheet on a phone", () => {
-    renderAppAt("/poems", 390);
+    renderAppAt("/reading-room", 390);
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     const dialog = screen.getByRole("dialog", { name: "Search" });
     expect(within(dialog).getByRole("combobox")).toBeInTheDocument();
   });
 
   it("switches theme with the toggle in the dock", () => {
-    renderAppAt("/poems");
+    renderAppAt("/reading-room");
     fireEvent.click(screen.getByRole("switch", { name: "Lamplight (dark theme)" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
   });

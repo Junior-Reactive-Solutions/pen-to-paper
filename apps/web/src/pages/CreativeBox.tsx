@@ -122,7 +122,9 @@ export function CreativeBox() {
               <button
                 type="button"
                 className={BTN}
-                onClick={() => promote.mutate({ id: i.id, to: "poem" })}
+                onClick={async () =>
+                  navigate(`/poems/${(await promote.mutateAsync({ id: i.id, to: "poem" })).id}`)
+                }
               >
                 <Icon icon={Feather} />
                 Make a poem

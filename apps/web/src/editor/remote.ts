@@ -8,6 +8,8 @@ export class SignInRequiredError extends Error {
   }
 }
 
+export type DocKind = "sections" | "poems";
+
 interface ApiSection {
   id: string;
   bookId?: string;
@@ -15,9 +17,12 @@ interface ApiSection {
   content: unknown;
   contentText: string;
   version: number;
+  genre?: string;
+  aesthetic?: unknown;
 }
 
 const toRemote = (s: ApiSection): RemoteChapter => ({
+  extra: s.genre ? { genre: s.genre, aesthetic: s.aesthetic ?? null } : undefined,
   id: s.id,
   bookId: s.bookId,
   title: s.title,
@@ -26,20 +31,26 @@ const toRemote = (s: ApiSection): RemoteChapter => ({
   version: s.version,
 });
 
-export async function fetchChapter(id: string, signal?: AbortSignal): Promise<RemoteChapter> {
-  const res = await fetch(`/api/studio/sections/${id}`, { signal });
+export async function fetchDoc(
+  kind: DocKind,
+  id: string,
+  signal?: AbortSignal,
+): Promise<RemoteChapter> {
+  const res = await fetch(`/api/studio/${kind}/${id}`, { signal });
   if (res.status === 401 || res.status === 503) throw new SignInRequiredError();
-  if (!res.ok) throw new Error("Could not open the chapter.");
+  if (!res.ok) throw new Error("Could not open it.");
   return toRemote((await res.json()) as ApiSection);
 }
 
 /** Sends a draft to the API. Every failure is reported as a result, never thrown, so the engine can react. */
-export function createRemote(): Remote {
+export const fetchChapter = (id: string, signal?: AbortSignal) => fetchDoc("sections", id, signal);
+
+export function createRemote(kind: DocKind = "sections"): Remote {
   return {
     async push(id: string, draft: Draft, baseVersion: number): Promise<PushResult> {
       let res: Response;
       try {
-        res = await fetch(`/api/studio/sections/${id}`, {
+        res = await fetch(`/api/studio/${kind}/${id}`, {
           method: "PATCH",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
@@ -47,6 +58,7 @@ export function createRemote(): Remote {
             title: draft.title,
             content: draft.content,
             contentText: draft.contentText,
+            ...draft.extra,
           }),
           keepalive: JSON.stringify(draft.content ?? "").length < 60_000,
         });

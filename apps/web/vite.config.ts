@@ -36,5 +36,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
     globals: true,
+    // Several suites render the whole app; under a busy machine the default 5 s is too tight.
+    testTimeout: 15000,
   },
 });

@@ -143,3 +143,13 @@ Newest entry last. Format is defined in `docs/MASTER_PROMPT.md`, Section 7.
 ### 2026-12-17 — Neon migrated
 
 Migrations 0001 and 0002 applied to the Neon database (with the author's approval). It now has user, session, account, verification, likes, revisions and notes beside the Phase 0 tables. Still needed from the author for the deployed studio: `BETTER_AUTH_SECRET` (and the Cloudinary values) on Vercel, then run the seed with their own password. The Neon password was shown in chat earlier and should be rotated.
+
+### 2026-12-17 — Phase 4: Poetry Studio, cursor swirl, gentler magnet
+
+**What was done:** Poems gallery (postcards showing each poem's look, genre pills with tap pill glide, genre ribbons, liquid-heart favourites, new poem in the chosen genre); poem editor (title, 8 genres, textarea that keeps every line and stanza, word count, never-lose-a-word saving, conflict banner); aesthetics panel (4 built-in backgrounds, picture upload with blur and focal point, overlay wash, 5 layouts, 5 ornaments, 4 fonts, alignment, drop cap) with a live preview and a contrast guard that offers a one-click fix; Creative Box "Make a poem" and search now open the poem. Cursor swirl across the app. Magnetic button pull reduced and capped.
+**How it was done:** contrast and aesthetic logic first as pure, tested functions, then the renderer, gallery and editor, then screenshots in real Chrome in light, lamplight and phone widths.
+**Where (files/components):** `apps/web/src/features/poetry/*`, `pages/{Poems,PoemEditor}.tsx`, `editor/{remote,syncEngine,draftStore}.ts` (extra fields, poems path), `features/upload.ts`, `packages/ui/src/motion/{CursorSwirl,Magnetic}.tsx`.
+**Verified:** web tests 148 (ui 124 after the swirl and magnet tests); `pnpm e2e` now 9 steps including a gothic poem whose genre, stanza breaks and night-sky look reach the server; screenshots of the gallery at laptop width in light and lamplight, the editor at laptop and phone widths.
+**Bugs found while verifying:** the reading font class was parsed by Tailwind as a weight, so poem text, notes and preview showed in the UI sans (fixed in all three, with the family-name form); night-sky postcards vanished into the dark page (now ringed).
+**Not done / not verified:** the swirl's feel could not be captured in a still, so it is judged by measurement (about 860 painted pixels at peak), please try it by hand; image export of a poem (stretch goal); the Polaroid layout shows only the first stanza; poem revision history UI; a poem picture upload against real Cloudinary; public poem pages are Phase 5; bundle size of the poetry chunk not measured.
+**Next steps:** Phase 5, publishing, public catalogue, the Reading Room and public poem pages.

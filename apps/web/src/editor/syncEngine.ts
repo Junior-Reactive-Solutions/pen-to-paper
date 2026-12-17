@@ -7,6 +7,8 @@ export interface RemoteChapter {
   title: string;
   content: unknown;
   contentText: string;
+  /** Other fields that travel with the text, such as a poem's genre and look. */
+  extra?: Record<string, unknown>;
   version: number;
 }
 
@@ -27,6 +29,7 @@ export interface EditFields {
   title: string;
   content: unknown;
   contentText: string;
+  extra?: Record<string, unknown>;
 }
 
 export interface SyncEngine {
@@ -86,6 +89,7 @@ export function createSyncEngine({ id, store, remote, syncDelayMs = 1500 }: Opti
       title: remoteCopy.title,
       content: remoteCopy.content,
       contentText: remoteCopy.contentText,
+      extra: remoteCopy.extra,
       baseVersion: remoteCopy.version,
       dirty: false,
       rev: 0,

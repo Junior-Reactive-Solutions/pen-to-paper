@@ -70,3 +70,18 @@ export interface Trash {
   poems: { id: string; title: string }[];
   ideas: Idea[];
 }
+
+export interface Poem {
+  id: string;
+  title: string;
+  slug: string;
+  genre: import("@ptp/shared").PoemGenre;
+  content: unknown;
+  contentText: string;
+  aesthetic: unknown;
+  status: import("@ptp/shared").SectionStatus;
+  visibility: Visibility;
+  isFavourite: boolean;
+  version: number;
+  updatedAt: string;
+}

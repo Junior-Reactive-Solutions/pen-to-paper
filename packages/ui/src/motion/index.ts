@@ -7,6 +7,7 @@ export { MotionPrefsProvider, useCoarsePointer, useReducedMotion, type MotionPre
 export { ProgressButton } from "./ProgressButton";
 export { SearchExpand, type SearchGroup, type SearchResult } from "./SearchExpand";
 export { SkeletonBlock, SkeletonHandoff } from "./SkeletonHandoff";
+export { CursorSwirl } from "./CursorSwirl";
 export { cute, gentle, snappy } from "./springs";
 export { SquashToggle } from "./SquashToggle";
 export { tiltFromVelocity, useVelocityTilt } from "./useVelocityTilt";

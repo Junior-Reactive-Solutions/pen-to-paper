@@ -116,3 +116,14 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **End-to-end test** (`pnpm e2e`) drives the Chrome or Edge already on the machine through `playwright-core`, as the brand script does, so nothing is downloaded. It needs the dev servers and a local seeded author, so it is not in CI; CI keeps lint, typecheck, unit tests and build.
 - **Studio gate** lives in the router (`RequireAuthor`), checking `/api/studio/me` once a minute; pages still handle a 401 themselves, so a session expiring mid-write keeps the words and says "Sign in to sync".
 - The studio progress page (`/studio`) stays open to visitors; it shows only the roadmap.
+
+### D-017 · Poetry Studio: plain-text poems, aesthetics as one JSON look, contrast guard — accepted (2026-12-17)
+
+- **Poems are plain text in a textarea**, not Tiptap. Every line break and stanza (blank line) is kept exactly, there is no formatting to lose, and the page stays light. Content is stored as `{ text }` plus `contentText`; stanzas are split on blank lines.
+- **Same never-lose-a-word engine as chapters.** The sync engine and remote take an `extra` bag (genre and look) and a path (`sections` or `poems`), so a poem's text, genre and look save together under one version and cannot collide with each other.
+- **The look is one validated JSON object** (`aesthetic`): background (preset or picture, blur, focal point), overlay, ornament, layout, font, alignment, drop cap. `normaliseAesthetic` fills gaps and drops anything unknown or unsafe (only https pictures), so old or hand-edited data cannot break a page.
+- **Contrast guard.** The text colour (ink or lamplight) is chosen for the poem; a warning appears only when neither reaches 4.5 to 1 against the background after the overlay. It offers the lightest overlay that fixes it. A picture is measured to its average colour in the browser; if that fails it is judged as mid grey, the hardest case.
+- Genre ribbon colours come from the brief's table and are used only on small chips.
+- Fonts added for poems only: Cormorant Garamond and Caveat (Fontsource, self-hosted), loaded with the poetry pages.
+- **Magnetic button softened** at the author's request: pull 0.35 to 0.2, reach 80 to 60 px, never more than 9 px, and the snappy spring.
+- **Cursor swirl:** a faint canvas of tiny sepia motes (rare blush fleck) that spiral out and fade in under a second, at most 36 at once, none over inputs and the editor, none on touch or with reduced motion; colours are read from the theme tokens so it follows light and lamplight.
