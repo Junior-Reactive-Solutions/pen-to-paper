@@ -56,3 +56,8 @@ Newest entry last. Format is defined in `docs/MASTER_PROMPT.md`, Section 7.
 **Solutions tried:** connector create_project (with and without Git link); `vercel whoami`; dashboard import.
 **Solution chosen:** dashboard import with Application Preset "Other" so `vercel.json` applies; then add `DATABASE_URL` (Neon pooled URL, sensitive) and redeploy.
 **Next steps:** finish identity verification on Vercel and click Deploy; add `DATABASE_URL`; redeploy; verify `/api/health` and `/api/docs` on the live domain. Then Phase 1.
+
+**Update, same day (deploy finished):** Vercel project `pen-to-paper` is live from `main`. `/api/health` returns ok with the Neon database reachable (1 migration), and the themed Swagger page loads at `/api/docs`.
+**Two deploy fixes:** (1) `functions` in `vercel.json` was validated before the build created the file, so it was removed. (2) Vercel ignores function files generated into `api/` during the build, so a small `api/index.js` is committed and re-exports `apps/api/dist/vercel.js`.
+**Open item:** Vercel Authentication (deployment protection) is on, so the deployment URL asks visitors to sign in. It must be turned off before the Reading Room is public (author's decision). `pen-to-paper.vercel.app` belongs to someone else; the project's own URL is `pen-to-paper-git-main-junior-reactives-projects.vercel.app` until a domain is chosen.
+**Next steps:** Phase 1 (design system and Motion Lab), starting with the brainstorming skill.
