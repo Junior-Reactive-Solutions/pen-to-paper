@@ -1,0 +1,77 @@
+import { Keyboard, MagnifyingGlass, Moon, Plus, SidebarSimple, Sun } from "@phosphor-icons/react";
+import { Icon } from "@ptp/ui/Icon";
+import { motion } from "motion/react";
+import type { ReactNode } from "react";
+import type { Theme } from "../hooks/useTheme";
+
+interface DockButtonProps {
+  label: string;
+  onClick?: () => void;
+  soon?: boolean;
+  pressed?: boolean;
+  children: ReactNode;
+}
+
+function DockButton({ label, onClick, soon, pressed, children }: DockButtonProps) {
+  return (
+    <motion.button
+      type="button"
+      aria-label={soon ? `${label} (coming soon)` : label}
+      aria-pressed={pressed}
+      aria-disabled={soon || undefined}
+      title={soon ? `${label}, coming soon` : label}
+      onClick={soon ? undefined : onClick}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.94 }}
+      transition={{ type: "spring", stiffness: 500, damping: 32 }}
+      className={`grid size-11 place-items-center rounded-control text-sepia hover:bg-sepia-wash ${
+        soon ? "cursor-default opacity-55" : ""
+      }`}
+    >
+      {children}
+    </motion.button>
+  );
+}
+
+interface DockProps {
+  theme: Theme;
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
+  onToggleTheme: () => void;
+  onShowShortcuts: () => void;
+}
+
+export function Dock({
+  theme,
+  sidebarOpen,
+  onToggleSidebar,
+  onToggleTheme,
+  onShowShortcuts,
+}: DockProps) {
+  return (
+    <nav
+      aria-label="Quick actions"
+      className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-window border border-sepia-line bg-page p-1.5 shadow-window"
+    >
+      <DockButton label="Show or hide the sidebar" pressed={sidebarOpen} onClick={onToggleSidebar}>
+        <Icon icon={SidebarSimple} size="lg" />
+      </DockButton>
+      <span aria-hidden="true" className="mx-1 h-6 w-px bg-sepia-line" />
+      <DockButton label="New" soon>
+        <Icon icon={Plus} size="lg" />
+      </DockButton>
+      <DockButton label="Search" soon>
+        <Icon icon={MagnifyingGlass} size="lg" />
+      </DockButton>
+      <DockButton
+        label={theme === "dark" ? "Switch to Paper (light)" : "Switch to Lamplight (dark)"}
+        onClick={onToggleTheme}
+      >
+        <Icon icon={theme === "dark" ? Sun : Moon} size="lg" />
+      </DockButton>
+      <DockButton label="Keyboard shortcuts" onClick={onShowShortcuts}>
+        <Icon icon={Keyboard} size="lg" />
+      </DockButton>
+    </nav>
+  );
+}
