@@ -4,7 +4,9 @@
  * source of truth; palette.test.ts keeps this file in sync and checks AA contrast in both themes.
  * 60 % paper and page, 30 % sepia, 10 % ink. Blush is at most 2 % of a screen.
  */
-:root {
+/* data-scope lets one region (the reader) wear a theme of its own inside the page. */
+:root,
+[data-scope="light"] {
   /* 60 % */
   --paper: oklch(97.3% 0.014 74.4); /* #fcf5ec */
   --page: oklch(100% 0 89.9); /* #ffffff */
@@ -68,7 +70,8 @@
 }
 
 /* Lamplight (dark): 60 % night ink, 30 % deep sepia, 10 % paper accent. */
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-scope="dark"] {
   --paper: oklch(21.6% 0.007 67.4); /* #1c1916 */
   --page: oklch(26% 0.019 59.7); /* #2b221b */
   --sepia-wash: oklch(30.6% 0.028 59.6); /* #3a2c21 */

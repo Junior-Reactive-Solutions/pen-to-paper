@@ -10,6 +10,18 @@
       "destination": "/api"
     },
     {
+      "source": "/read",
+      "destination": "/api"
+    },
+    {
+      "source": "/read/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api"
+    },
+    {
       "source": "/((?!api/|assets/|favicon).*)",
       "destination": "/index.html"
     }
@@ -41,5 +53,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "apps/web/dist/index.html"
+    }
+  }
 }

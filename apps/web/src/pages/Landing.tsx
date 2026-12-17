@@ -92,7 +92,7 @@ export function Landing() {
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <Magnetic>
                   <Link
-                    to="/reading-room"
+                    to="/read"
                     className="inline-flex rounded-control bg-ink px-6 py-3 text-body font-medium text-paper hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                   >
                     Enter the Reading Room

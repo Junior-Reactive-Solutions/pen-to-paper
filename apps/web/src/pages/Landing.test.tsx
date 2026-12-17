@@ -21,7 +21,7 @@ describe("Landing page", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Enter the Reading Room" })).toHaveAttribute(
       "href",
-      "/reading-room",
+      "/read",
     );
     expect(screen.getByRole("link", { name: "Open the studio" })).toHaveAttribute(
       "href",

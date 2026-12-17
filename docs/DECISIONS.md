@@ -127,3 +127,13 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - Fonts added for poems only: Cormorant Garamond and Caveat (Fontsource, self-hosted), loaded with the poetry pages.
 - **Magnetic button softened** at the author's request: pull 0.35 to 0.2, reach 80 to 60 px, never more than 9 px, and the snappy spring.
 - **Cursor swirl:** a faint canvas of tiny sepia motes (rare blush fleck) that spiral out and fade in under a second, at most 36 at once, none over inputs and the editor, none on touch or with reduced motion; colours are read from the theme tokens so it follows light and lamplight.
+
+### D-018 · Publishing and the Reading Room — accepted (2026-12-18)
+
+- **Public routes follow the brief:** `/read`, `/read/n/:slug`, `/read/n/:slug/:chapterId`, `/read/p/:slug`. The old `/reading-room` redirects to `/read`. The public pages have their own light frame, not the studio shell.
+- **Publishing is explicit and held.** A book is live when status is published and visibility is public; chapters are published one by one (finished chapters stay private until chosen). Taking a book down sets it to Revising and private. A poem's publish state travels with its text and look through the same never-lose-a-word save, so it cannot collide with typing.
+- **Share cards without a server renderer.** The host sends `/read/*` and `/sitemap.xml` to the one API function, which reads the built `index.html` and swaps in the page's own title, description, canonical link, Open Graph and Twitter tags and JSON-LD, all escaped. A draft or missing page answers 404 but still serves the app and leaks nothing. The built `index.html` is bundled into the function with `includeFiles`.
+- **Per-work images:** a novel with a picture cover uses it; everything else uses the default card. A generated card per poem is left for later.
+- **Reader themes with no new colours.** Paper, Sepia and Night reuse the tokens. A `data-scope` attribute lets one region wear light or Lamplight inside a page of the other theme. Text size has four steps and the line stays near 66 characters. Progress is kept on the device.
+- **Chapters are drawn from their stored document by a small renderer** that knows only the editor's own node types and allows only http, https and mail links.
+- **One heart per device,** shown at once and put back if the server refuses.

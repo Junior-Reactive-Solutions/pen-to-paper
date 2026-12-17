@@ -7,7 +7,7 @@ import { App } from "../App";
 function openSearch() {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter initialEntries={["/reading-room"]}>
+      <MemoryRouter initialEntries={["/nowhere"]}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,

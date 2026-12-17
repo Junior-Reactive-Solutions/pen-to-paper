@@ -1,4 +1,4 @@
-import { PillTabs } from "@ptp/ui/motion";
+import { HoldToConfirm, PillTabs } from "@ptp/ui/motion";
 import { POEM_GENRES, type PoemGenre } from "@ptp/shared";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -48,6 +48,7 @@ function PoemEditing({ id, store, remote, syncDelayMs }: Props & { id: string })
   const [look, setLook] = useState<Aesthetic>(() => normaliseAesthetic(null));
   const [status, setStatus] = useState<SyncStatus>("saved");
   const [conflict, setConflict] = useState<RemoteChapter>();
+  const [published, setPublished] = useState(false);
   const [tab, setTab] = useState<"write" | "look">("write");
   const engine = useRef<SyncEngine>(undefined);
   const latest = useRef<EditFields>({ title: "", content: null, contentText: "" });
@@ -58,12 +59,18 @@ function PoemEditing({ id, store, remote, syncDelayMs }: Props & { id: string })
     const t = textOf(d);
     const g = POEM_GENRES.find((x) => x === d.extra?.genre) ?? "emotional";
     const a = normaliseAesthetic(d.extra?.aesthetic);
+    const live = d.extra?.status === "published" && d.extra?.visibility === "public";
     latest.current = {
       title: d.title,
       content: { text: t },
       contentText: t,
-      extra: { genre: g, aesthetic: a },
+      extra: {
+        genre: g,
+        aesthetic: a,
+        ...(d.extra?.status ? { status: d.extra.status, visibility: d.extra.visibility } : {}),
+      },
     };
+    setPublished(live);
     setTitle(d.title);
     setText(t);
     setGenre(g);
@@ -106,12 +113,22 @@ function PoemEditing({ id, store, remote, syncDelayMs }: Props & { id: string })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, store, remote, syncDelayMs]);
 
-  function record(patch: { title?: string; text?: string; genre?: PoemGenre; look?: Aesthetic }) {
+  function record(patch: {
+    title?: string;
+    text?: string;
+    genre?: PoemGenre;
+    look?: Aesthetic;
+    published?: boolean;
+  }) {
     const prev = latest.current;
     const extra = {
       ...prev.extra,
       ...(patch.genre && { genre: patch.genre }),
       ...(patch.look && { aesthetic: patch.look }),
+      ...(patch.published !== undefined && {
+        status: patch.published ? "published" : "draft",
+        visibility: patch.published ? "public" : "private",
+      }),
     };
     const t = patch.text ?? prev.contentText;
     latest.current = {
@@ -155,6 +172,31 @@ function PoemEditing({ id, store, remote, syncDelayMs }: Props & { id: string })
           className="min-w-0 flex-1 bg-transparent font-heading text-title font-semibold text-ink placeholder:text-sepia-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
         />
         <SaveStatus status={status} />
+      </div>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        {published ? (
+          <>
+            <p className="text-small text-sepia">Published in the Reading Room.</p>
+            <HoldToConfirm
+              label="take down"
+              onConfirm={() => {
+                setPublished(false);
+                record({ published: false });
+              }}
+            />
+          </>
+        ) : (
+          <>
+            <p className="text-small text-sepia">Only you can see this poem.</p>
+            <HoldToConfirm
+              label="publish"
+              onConfirm={() => {
+                setPublished(true);
+                record({ published: true });
+              }}
+            />
+          </>
+        )}
       </div>
 
       {conflict && (

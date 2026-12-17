@@ -19,10 +19,14 @@ interface ApiSection {
   version: number;
   genre?: string;
   aesthetic?: unknown;
+  status?: string;
+  visibility?: string;
 }
 
 const toRemote = (s: ApiSection): RemoteChapter => ({
-  extra: s.genre ? { genre: s.genre, aesthetic: s.aesthetic ?? null } : undefined,
+  extra: s.genre
+    ? { genre: s.genre, aesthetic: s.aesthetic ?? null, status: s.status, visibility: s.visibility }
+    : undefined,
   id: s.id,
   bookId: s.bookId,
   title: s.title,

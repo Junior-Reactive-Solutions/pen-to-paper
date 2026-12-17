@@ -11,7 +11,7 @@ export function settingsFromEnv(
   db: Database,
   env: NodeJS.ProcessEnv,
   { production, webOrigin }: { production: boolean; webOrigin?: string },
-): Pick<AppDeps, "auth" | "cloudinary" | "deviceSecret"> {
+): Pick<AppDeps, "auth" | "cloudinary" | "deviceSecret" | "siteUrl"> {
   let secret = env.BETTER_AUTH_SECRET;
   if (!secret && !production) {
     // Local convenience only: sessions last until the server restarts.
@@ -31,6 +31,7 @@ export function settingsFromEnv(
       ? createAuth(db, { secret, baseURL: env.BETTER_AUTH_URL, webOrigin, production })
       : null,
     cloudinary: cloudName && apiKey && apiSecret ? { cloudName, apiKey, apiSecret } : null,
+    siteUrl: env.SITE_URL,
     deviceSecret: env.DEVICE_SECRET ?? secret ?? "dev-device-secret",
   };
 }

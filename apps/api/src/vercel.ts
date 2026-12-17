@@ -4,6 +4,7 @@
 import { createDb } from "@ptp/db";
 import { createApp } from "./app";
 import { settingsFromEnv } from "./config";
+import { shareRewrite } from "./share";
 
 const url = process.env.DATABASE_URL;
 if (!url)
@@ -18,4 +19,9 @@ const app = createApp({
   ...settingsFromEnv(db, process.env, { production: environment === "production" }),
 });
 
-export default { fetch: app.fetch };
+export default {
+  fetch(req: Request) {
+    const to = shareRewrite(new URL(req.url));
+    return app.fetch(to ? new Request(to, req) : req);
+  },
+};

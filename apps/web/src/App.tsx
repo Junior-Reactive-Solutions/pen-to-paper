@@ -1,11 +1,15 @@
 import { CursorSwirl } from "@ptp/ui/motion";
 import { lazy, Suspense, type ReactElement } from "react";
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
+import { PublicLayout } from "./read/PublicLayout";
+import { Read } from "./read/Read";
+import { ReadBook } from "./read/ReadBook";
+import { ReadChapter } from "./read/ReadChapter";
+import { ReadPoem } from "./read/ReadPoem";
 import { Landing } from "./pages/Landing";
 import { SignIn } from "./pages/SignIn";
 import { WritePage } from "./pages/WritePage";
 import { NotFound } from "./pages/NotFound";
-import { SectionPage } from "./pages/SectionPage";
 import { StudioProgress } from "./pages/StudioProgress";
 import { BookWorkspace } from "./pages/BookWorkspace";
 import { CreativeBox } from "./pages/CreativeBox";
@@ -38,6 +42,13 @@ export function App() {
       <Routes>
         <Route index element={<Landing />} />
         <Route path="sign-in" element={<SignIn />} />
+        <Route path="read" element={<PublicLayout />}>
+          <Route index element={<Read />} />
+          <Route path="n/:slug" element={<ReadBook />} />
+          <Route path="n/:slug/:chapterId" element={<ReadChapter />} />
+          <Route path="p/:slug" element={<ReadPoem />} />
+        </Route>
+        <Route path="reading-room" element={<Navigate to="/read" replace />} />
         <Route element={<AppShell />}>
           <Route path="studio" element={<StudioProgress />} />
           <Route element={<RequireAuthor />}>
@@ -49,24 +60,6 @@ export function App() {
             <Route path="ideas" element={<CreativeBox />} />
             <Route path="trash" element={<TrashPage />} />
           </Route>
-          <Route
-            path="poems"
-            element={
-              <SectionPage
-                title="Poems"
-                blurb="Poems sorted by genre, each with its own background."
-              />
-            }
-          />
-          <Route
-            path="reading-room"
-            element={
-              <SectionPage
-                title="Reading Room"
-                blurb="Where readers will find your published work."
-              />
-            }
-          />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

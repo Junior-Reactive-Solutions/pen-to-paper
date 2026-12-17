@@ -11,6 +11,8 @@ import { swaggerHtml } from "./docs";
 import { registerStudio, type CloudinaryConfig } from "./routes/studio";
 import { HttpError } from "./routes/common";
 import { registerPublic } from "./routes/public";
+import { registerShare } from "./routes/share";
+import { fileLoader } from "./share";
 
 const startedAt = Date.now();
 export const API_VERSION = "0.2.0";
@@ -26,6 +28,10 @@ export interface AppDeps {
   cloudinary?: CloudinaryConfig | null;
   /** Mixed into the hash that makes anonymous like-device ids unrecognisable. */
   deviceSecret?: string;
+  /** The public address, for canonical links and the sitemap. Left unset, the request's own origin is used. */
+  siteUrl?: string;
+  /** Reads the built index.html that share pages are made from. */
+  loadIndexHtml?: () => Promise<string>;
 }
 
 async function checkDb(db: Database): Promise<DbHealth> {
@@ -106,6 +112,8 @@ export function createApp({
   auth = null,
   cloudinary = null,
   deviceSecret = "dev-device-secret",
+  siteUrl,
+  loadIndexHtml = fileLoader(),
 }: AppDeps) {
   const app = new OpenAPIHono().basePath("/api");
 
@@ -153,6 +161,7 @@ export function createApp({
 
   if (auth) app.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));
   registerStudio(app, { db, auth, cloudinary });
+  registerShare(app, { db, siteUrl, loadIndexHtml });
   registerPublic(app, { db, deviceSecret, secureCookies: environment === "production" });
 
   app.doc("/openapi.json", {

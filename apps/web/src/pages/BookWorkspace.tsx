@@ -9,6 +9,7 @@ import { Binder } from "./book/Binder";
 import { Notes } from "./book/Notes";
 import { Outline } from "./book/Outline";
 import { Preview } from "./book/Preview";
+import { BookPublish } from "./book/BookPublish";
 import { BookSettings } from "./book/BookSettings";
 
 const TABS = [
@@ -16,6 +17,7 @@ const TABS = [
   { id: "outline", label: "Outline" },
   { id: "notes", label: "Notes" },
   { id: "preview", label: "Preview" },
+  { id: "publish", label: "Publish" },
   { id: "settings", label: "Settings" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
@@ -70,6 +72,7 @@ export function BookWorkspace() {
         {tab === "outline" && <Outline book={b} />}
         {tab === "notes" && <Notes bookId={b.id} />}
         {tab === "preview" && <Preview bookId={b.id} />}
+        {tab === "publish" && <BookPublish book={b} />}
         {tab === "settings" && <BookSettings book={b} />}
       </div>
     </section>

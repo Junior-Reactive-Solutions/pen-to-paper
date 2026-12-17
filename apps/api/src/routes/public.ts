@@ -169,6 +169,8 @@ export function registerPublic(
           slug: poems.slug,
           genre: poems.genre,
           aesthetic: poems.aesthetic,
+          /** Enough for a postcard; the poem's own page has the rest. */
+          contentText: sql<string>`left(${poems.contentText}, 400)`,
           publishedAt: poems.publishedAt,
           likes: likeCount("poem", poems.id),
         })
