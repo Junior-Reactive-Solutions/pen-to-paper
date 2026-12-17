@@ -160,3 +160,9 @@ Migrations 0001 and 0002 applied to the Neon database (with the author's approva
 **Where:** `apps/web/src/read/*`, `pages/book/BookPublish.tsx`, `features/RichText.tsx`, `lib/public.ts`, `apps/api/src/{share.ts,routes/share.ts,vercel.ts}`, `vercel.json`, `packages/ui/src/tokens.css` (data-scope).
 **Verified:** API 66 tests (share meta escaping, draft not leaked, sitemap); web tests for the renderer, preferences, catalogue, book, reader, hearts; real Chrome: held publish of a book and a poem, then an anonymous visitor read both and hearted the poem; share meta confirmed from the API.
 **Not done / not verified:** share cards in the three online debuggers and Lighthouse need the live domain (and Vercel Authentication switched off); a sitemap line in robots.txt needs the final domain; the sepia reader tint stops at the page column instead of the full width; held-button styling still uses the danger red; per-poem share images; reader accounts and billing (Phase 7).
+
+### 2026-12-18 — Phase 6: hardening
+
+**What was done:** bundle budgets enforced in CI (entry script 248 to 186 KB gzip by loading each area on demand); axe accessibility tests on seven routes; weekly encrypted backup workflow and backup/restore scripts with a rehearsed restore; daily health cron; `docs/AUTHOR_GUIDE.md`.
+**Verified:** web 170 tests (7 new axe), budgets pass, restore rehearsal passed locally against a scratch database.
+**Not done:** Sentry (needs the author's account); the guide has no screenshots yet; Lighthouse and the three share debuggers need the live domain; a real-browser contrast pass; backup workflow untested on GitHub until the two secrets exist; the Opus security review of Phase 2 and the SENTINEL pass are still open.

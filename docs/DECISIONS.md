@@ -137,3 +137,11 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **Reader themes with no new colours.** Paper, Sepia and Night reuse the tokens. A `data-scope` attribute lets one region wear light or Lamplight inside a page of the other theme. Text size has four steps and the line stays near 66 characters. Progress is kept on the device.
 - **Chapters are drawn from their stored document by a small renderer** that knows only the editor's own node types and allows only http, https and mail links.
 - **One heart per device,** shown at once and put back if the server refuses.
+
+### D-019 · Hardening (Phase 6) — accepted (2026-12-18)
+
+- **Budgets in CI.** `scripts/check-budgets.mjs` fails the build above 190 KB (gzip) for the first script, 150 KB for the largest lazy script (the editor) and 40 KB of styles. Every area (studio, reader, poems) now loads on demand; the entry fell from 248 KB to 186 KB.
+- **Accessibility tests.** axe-core runs on the landing, sign-in, Reading Room, book, reader, poem and not-found pages and fails on any serious or critical issue. Colour contrast cannot be computed in jsdom, so it stays covered by the token contrast tests and by a real-browser pass.
+- **Backups.** Weekly encrypted dump (AES-256, symmetric passphrase) kept as a private 30-day workflow artifact; stops politely if the two secrets are not set. Restore rehearsed locally: encrypted, restored into an empty database, the book came back, a wrong passphrase fails.
+- **Health cron.** A daily `/api/health` call from Vercel (the free plan allows daily).
+- **Not added: Sentry.** It needs an account and a DSN, which is the author's call. Until then errors go to the function logs.

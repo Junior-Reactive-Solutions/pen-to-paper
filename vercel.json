@@ -58,5 +58,11 @@
     "api/index.js": {
       "includeFiles": "apps/web/dist/index.html"
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/health",
+      "schedule": "0 6 * * *"
+    }
+  ]
 }
