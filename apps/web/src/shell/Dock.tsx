@@ -3,6 +3,7 @@ import { Icon } from "@ptp/ui/Icon";
 import { SearchExpand, SquashToggle } from "@ptp/ui/motion";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
+import type { SearchGroup } from "@ptp/ui/motion";
 import type { Theme } from "../hooks/useTheme";
 
 interface DockButtonProps {
@@ -38,6 +39,9 @@ interface DockProps {
   theme: Theme;
   sidebarOpen: boolean;
   searchOpen: boolean;
+  searchGroups?: readonly SearchGroup[];
+  searchEmptyText?: string;
+  onSearchQuery?: (q: string) => void;
   onSearchOpenChange: (open: boolean) => void;
   onToggleSidebar: () => void;
   onToggleTheme: () => void;
@@ -48,6 +52,9 @@ export function Dock({
   theme,
   sidebarOpen,
   searchOpen,
+  searchGroups = [],
+  searchEmptyText,
+  onSearchQuery,
   onSearchOpenChange,
   onToggleSidebar,
   onToggleTheme,
@@ -66,7 +73,10 @@ export function Dock({
         <Icon icon={Plus} size="lg" />
       </DockButton>
       <SearchExpand
-        groups={[]}
+        groups={searchGroups}
+        emptyText={searchEmptyText}
+        onQueryChange={onSearchQuery}
+        onSelect={() => onSearchOpenChange(false)}
         placement="above"
         open={searchOpen}
         onOpenChange={onSearchOpenChange}

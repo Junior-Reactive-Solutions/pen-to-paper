@@ -205,7 +205,7 @@ describe("AppShell", () => {
     renderAppAt("/library");
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     expect(screen.getByRole("combobox", { name: "Search" })).toBeInTheDocument();
-    expect(screen.getByText("Nothing to search yet")).toBeInTheDocument();
+    expect(screen.getByText("Type to search your work")).toBeInTheDocument();
   });
 
   it("opens search in a sheet on a phone", () => {

@@ -112,3 +112,9 @@ Newest entry last. Format is defined in `docs/MASTER_PROMPT.md`, Section 7.
 **Not verified:** the Neon database has not had migration 0001 applied; Vercel has no `BETTER_AUTH_SECRET`, so the deployed API reports studio routes as 503 until you add it; no OpenAPI validator run beyond Swagger UI loading it; Cloudinary upload against the real service; the web app is not yet connected to sign-in or search (step 2.9 is not done).
 **Needed from the author:** run the seed with your own password; add `BETTER_AUTH_SECRET` (and the three Cloudinary values) on Vercel; approve applying the migration to Neon.
 **Next steps:** sign-in screen and wiring Ctrl+K search to the API; the Opus security review; then Phase 3 (writing studio).
+
+### 2026-12-17 — Phase 2.9: sign-in and search wired to the web app
+
+**What was done:** `/sign-in` page (noindex; wrong-password, unreachable and rate-limit messages), session helpers, and Ctrl+K search now queries `/api/studio/search` with a 250 ms pause, grouped as Novels, Chapters, Poems, Ideas; a 401 shows "Sign in to search your work". Web tests 62 (was 55).
+**Verified in the real browser against the local API:** signed in with a throwaway local account, created a book and a poem, and Ctrl+K returned both, grouped. The throwaway data and account were then deleted from the local database.
+**Not done:** studio pages are not yet guarded by sign-in (they are still placeholders; add the guard with the first real screen in Phase 3); picking a search result does not navigate yet (no detail screens exist); no sign-out button.

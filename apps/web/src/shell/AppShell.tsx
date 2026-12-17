@@ -8,6 +8,7 @@ import { ShortcutSheet } from "../components/ShortcutSheet";
 import { useMediaQuery, WIDE } from "../hooks/useMediaQuery";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useShortcuts } from "../hooks/useShortcuts";
+import { useStudioSearch } from "../hooks/useStudioSearch";
 import { useSidebar } from "../hooks/useSidebar";
 import { useTheme } from "../hooks/useTheme";
 import type { Shortcut } from "../lib/shortcuts";
@@ -27,6 +28,7 @@ export function AppShell() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const search = useStudioSearch();
 
   const shortcuts = useMemo<Shortcut[]>(
     () => [
@@ -93,6 +95,9 @@ export function AppShell() {
           theme={theme}
           sidebarOpen={sidebar.open}
           searchOpen={searchOpen}
+          searchGroups={search.groups}
+          searchEmptyText={search.emptyText}
+          onSearchQuery={search.onQueryChange}
           onSearchOpenChange={setSearchOpen}
           onToggleSidebar={sidebar.toggle}
           onToggleTheme={toggleTheme}
@@ -142,7 +147,13 @@ export function AppShell() {
 
       {!wide && (
         <Sheet open={searchOpen} onClose={() => setSearchOpen(false)} title="Search">
-          <SearchExpand groups={[]} alwaysOpen />
+          <SearchExpand
+            groups={search.groups}
+            emptyText={search.emptyText}
+            onQueryChange={search.onQueryChange}
+            onSelect={() => setSearchOpen(false)}
+            alwaysOpen
+          />
         </Sheet>
       )}
     </MotionConfig>
