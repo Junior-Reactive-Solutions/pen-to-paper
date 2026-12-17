@@ -93,3 +93,10 @@ Newest entry last. Format is defined in `docs/MASTER_PROMPT.md`, Section 7.
 **Self-review (not the full design-review skill, and not a Lighthouse run):** landing checked by eye at 1280 and 375 in Paper and Lamplight, no horizontal overflow. Known gaps: the 768 tablet width of the landing page was not viewed; the hero heading leaves a one-word last line on phones; the nib is small inside the share card; the OG tagline repeats the meta description; no Lighthouse or axe run yet.
 **Open items for the author:** pick a domain (then add `og:url` and canonical); Vercel Authentication still blocks visitors and scrapers, so share previews will not work until it is turned off.
 **Next steps:** Phase 1 is complete pending your review. Phase 2 (editor and saving) starts with its own brainstorm.
+
+### 2026-12-17 — Phase 2: design only
+
+**What was done:** wrote the Phase 2 design (`docs/superpowers/specs/2026-12-17-phase-2-auth-data-api-design.md`): build order in ten steps, premortem risks, and four default decisions. Fixed CI: the Prettier check failed on `.claude/launch.json` for two pushes; it is green again at 38fb34d.
+**Why no code:** Phase 2 needs a password the author must set, a Cloudinary account the author or developer must create, and a final security review. I should not do those unattended, so I stopped at the spec.
+**Not verified:** the spec has not been reviewed by the author.
+**Next steps:** the author reviews the spec and supplies the items listed in its last section; then step 2.1.
