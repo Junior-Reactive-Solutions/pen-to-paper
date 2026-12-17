@@ -100,3 +100,15 @@ Newest entry last. Format is defined in `docs/MASTER_PROMPT.md`, Section 7.
 **Why no code:** Phase 2 needs a password the author must set, a Cloudinary account the author or developer must create, and a final security review. I should not do those unattended, so I stopped at the spec.
 **Not verified:** the spec has not been reviewed by the author.
 **Next steps:** the author reviews the spec and supplies the items listed in its last section; then step 2.1.
+
+### 2026-12-17 — Phase 2: auth, data and API (built, awaiting review)
+
+**What was done:** Better Auth sign-in with a seed script; 30 documented endpoints: books, chapters (prologue, chapters, interludes, epilogue), poems, ideas, trash (restore, 30-day purge, empty), search, finish chapter, promote idea, Cloudinary signed uploads, and the public Reading Room (novels, chapters, poems, search, anonymous hearts). Migration 0001 adds the auth tables, `author_id` foreign keys, revisions and likes. 49 API tests against a real Postgres, all passing.
+**How it was done:** tests written per area, then fixed; `endpoint()` helper keeps validation and docs in step. CI gained a Postgres service.
+**Where (files/components):** `apps/api/src/{auth,config,seed,util}.ts`, `apps/api/src/routes/*`, `apps/api/src/test/*`, `packages/db/src/schema.ts`, `packages/db/drizzle/0001_*.sql`, `.github/workflows/ci.yml`.
+**Why this approach:** D-014.
+**Security pass (my own, not the Opus review the brief asks for):** every studio query filters by author (a test proves another author's data is invisible); drafts and private work never appear in public routes or public search (tested); input is whitelisted by zod; request size capped at 4 MB; security headers on; cookies are httpOnly, SameSite Lax, Secure in production; sign-up refused; likes store only a hash. Residual risks: Better Auth's sign-in rate limit uses in-memory storage, weak on serverless (move it to the database before launch); my rate limiter trusts `x-forwarded-for`; no CSRF token beyond SameSite and Better Auth's origin check; no audit of dependency versions beyond Dependabot.
+**Challenges faced:** none blocking. Drizzle changed `author_id` from uuid to text in the migration; safe because the tables were empty.
+**Not verified:** the Neon database has not had migration 0001 applied; Vercel has no `BETTER_AUTH_SECRET`, so the deployed API reports studio routes as 503 until you add it; no OpenAPI validator run beyond Swagger UI loading it; Cloudinary upload against the real service; the web app is not yet connected to sign-in or search (step 2.9 is not done).
+**Needed from the author:** run the seed with your own password; add `BETTER_AUTH_SECRET` (and the three Cloudinary values) on Vercel; approve applying the migration to Neon.
+**Next steps:** sign-in screen and wiring Ctrl+K search to the API; the Opus security review; then Phase 3 (writing studio).

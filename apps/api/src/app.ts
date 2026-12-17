@@ -1,10 +1,16 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
+import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
+import { secureHeaders } from "hono/secure-headers";
 import { logger } from "hono/logger";
 import { sql } from "drizzle-orm";
 import type { Database } from "@ptp/db";
 import { healthSchema, type DbHealth, type Health } from "@ptp/shared";
+import type { Auth } from "./auth";
 import { swaggerHtml } from "./docs";
+import { registerStudio, type CloudinaryConfig } from "./routes/studio";
+import { HttpError } from "./routes/common";
+import { registerPublic } from "./routes/public";
 
 const startedAt = Date.now();
 export const API_VERSION = "0.2.0";
@@ -15,6 +21,11 @@ export interface AppDeps {
   version?: string;
   /** "local" | "preview" | "production" — shown on /api/meta. */
   environment?: string;
+  /** Better Auth instance. null means auth is not configured, so studio routes answer 503. */
+  auth?: Auth | null;
+  cloudinary?: CloudinaryConfig | null;
+  /** Mixed into the hash that makes anonymous like-device ids unrecognisable. */
+  deviceSecret?: string;
 }
 
 async function checkDb(db: Database): Promise<DbHealth> {
@@ -92,10 +103,25 @@ export function createApp({
   webOrigin,
   version = API_VERSION,
   environment = "local",
+  auth = null,
+  cloudinary = null,
+  deviceSecret = "dev-device-secret",
 }: AppDeps) {
   const app = new OpenAPIHono().basePath("/api");
 
   app.use("*", logger());
+  // The docs page loads Swagger UI from a CDN and runs inline styles, so only the API paths get the strict policy.
+  app.use("*", async (c, next) => {
+    if (c.req.path === "/api/docs") return next();
+    return secureHeaders()(c, next);
+  });
+  app.use(
+    "*",
+    bodyLimit({
+      maxSize: 4 * 1024 * 1024,
+      onError: (c) => c.json({ error: "That request is too large." }, 413),
+    }),
+  );
   // The web app calls /api on its own origin, so CORS only matters for local tools.
   if (webOrigin) app.use("*", cors({ origin: webOrigin, credentials: true }));
 
@@ -125,6 +151,10 @@ export function createApp({
     ),
   );
 
+  if (auth) app.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));
+  registerStudio(app, { db, auth, cloudinary });
+  registerPublic(app, { db, deviceSecret, secureCookies: environment === "production" });
+
   app.doc("/openapi.json", {
     openapi: "3.1.0",
     info: {
@@ -133,13 +163,20 @@ export function createApp({
       description:
         "The API behind Pen to Paper: a writing studio and little library for novels and poems.\n\nUse **Try it out** on any endpoint to call it from this page.",
     },
-    tags: [{ name: "System", description: "Health and information about the API itself." }],
+    tags: [
+      { name: "System", description: "Health and information about the API itself." },
+      { name: "Studio", description: "The author's private workspace. Requires sign-in." },
+      { name: "Reading Room", description: "Published work, readable by anyone." },
+    ],
   });
 
   app.get("/docs", (c) => c.html(swaggerHtml("/api/openapi.json")));
 
   app.notFound((c) => c.json(errorSchema.parse({ error: "Not found" }), 404));
   app.onError((err, c) => {
+    if (err instanceof HttpError) {
+      return c.json({ error: err.message, ...err.extra }, err.status);
+    }
     console.error(err);
     return c.json({ error: "Something went wrong on our side." }, 500);
   });

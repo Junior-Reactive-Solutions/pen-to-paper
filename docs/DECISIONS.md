@@ -88,3 +88,14 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - Studio pages set `noindex, nofollow` and are disallowed in `robots.txt`.
 - Favicons, app icons and the 1200x630 and 1200x1200 share cards are rendered by `pnpm brand` (`scripts/brand/build.mjs`) from the palette, using the installed Chrome or Edge through `playwright-core` (no browser download). Output is committed to `apps/web/public`.
 - Share-card URLs are absolute. The build fills `__SITE_URL__` from `SITE_URL`, else Vercel's production host, else localhost. `og:url` and a canonical link wait for a real domain.
+
+### D-014 · Phase 2 API choices — accepted as defaults while the author is away (2026-12-17)
+
+- **Auth:** Better Auth, email and password, sign-up disabled on the live API; the author account is created by `pnpm --filter @ptp/api seed` from `AUTHOR_EMAIL` and `AUTHOR_PASSWORD` in the environment. If `BETTER_AUTH_SECRET` is missing in production, studio routes answer 503 instead of starting insecurely.
+- **Author ids are text** (Better Auth's user id), with foreign keys from every content table.
+- **Concurrency:** chapters and poems carry an integer `version`; a save sends the version it read and a mismatch returns 409 with the current copy. Books and ideas are last-write-wins (metadata only). This replaced the spec's `If-Match` idea because the schema already had `version`.
+- **Routes are declared once** with `endpoint()` (`apps/api/src/routes/common.ts`): the same zod schemas validate input and generate the OpenAPI docs.
+- **Search:** `ilike` on titles plus Postgres full-text on text, no indexes yet (one author's volume). Add GIN and trigram indexes when a work count makes it slow.
+- **Likes:** a random httpOnly cookie, stored only as a salted SHA-256 hash; one per device.
+- **Rejected for now:** Story Notes table (arrives with the Phase 3 workspace); promoting an idea to a book puts its text in the blurb until then.
+- **Tests run against a real Postgres** (`pentopaper_test`; Docker locally, a service container on CI), not mocks.

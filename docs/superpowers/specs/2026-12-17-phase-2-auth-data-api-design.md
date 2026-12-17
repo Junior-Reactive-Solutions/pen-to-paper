@@ -1,6 +1,6 @@
 # Phase 2 design: auth, data and API
 
-Status: draft, written while the author was away. Nothing here is built. Review it, then Phase 2 starts from this file.
+Status: steps 2.1 to 2.8 built (see PROJECT_LOG); 2.9 (web wiring, CI against Neon branch) and 2.10 (Opus security review) remain.
 Brief: `docs/MASTER_PROMPT.md` section 11, Phase 2. Existing schema: `packages/db/src/schema.ts` (Phase 0).
 
 ## Goal

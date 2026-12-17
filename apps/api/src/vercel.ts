@@ -3,6 +3,7 @@
  */
 import { createDb } from "@ptp/db";
 import { createApp } from "./app";
+import { settingsFromEnv } from "./config";
 
 const url = process.env.DATABASE_URL;
 if (!url)
@@ -10,6 +11,11 @@ if (!url)
 
 // One connection per function instance; Neon's pooler multiplexes them.
 const { db } = createDb(url, { max: 1 });
-const app = createApp({ db, environment: process.env.VERCEL_ENV ?? "production" });
+const environment = process.env.VERCEL_ENV ?? "production";
+const app = createApp({
+  db,
+  environment,
+  ...settingsFromEnv(db, process.env, { production: environment === "production" }),
+});
 
 export default { fetch: app.fetch };

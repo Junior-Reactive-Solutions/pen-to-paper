@@ -20,8 +20,7 @@ import {
 } from "@ptp/shared";
 
 /*
- * Phase 0 schema: content tables only.
- * `author_id` is a plain uuid for now; the foreign key to Better Auth's user table is added in Phase 2.
+ * Auth tables follow Better Auth's schema. Content tables point at `user.id` through `author_id`.
  */
 
 export const poemGenre = pgEnum("poem_genre", POEM_GENRES);
@@ -29,6 +28,56 @@ export const bookStatus = pgEnum("book_status", BOOK_STATUSES);
 export const sectionKind = pgEnum("section_kind", SECTION_KINDS);
 export const sectionStatus = pgEnum("section_status", SECTION_STATUSES);
 export const visibility = pgEnum("visibility", VISIBILITIES);
+
+export const user = pgTable("user", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const session = pgTable("session", {
+  id: text("id").primaryKey(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  token: text("token").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+});
+
+export const account = pgTable("account", {
+  id: text("id").primaryKey(),
+  accountId: text("account_id").notNull(),
+  providerId: text("provider_id").notNull(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  idToken: text("id_token"),
+  accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+  refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+  scope: text("scope"),
+  password: text("password"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const verification = pgTable("verification", {
+  id: text("id").primaryKey(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 const id = () =>
   uuid("id")
@@ -42,7 +91,9 @@ export const books = pgTable(
   "books",
   {
     id: id(),
-    authorId: uuid("author_id").notNull(),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     subtitle: text("subtitle"),
     slug: text("slug").notNull(),
@@ -104,7 +155,9 @@ export const poems = pgTable(
   "poems",
   {
     id: id(),
-    authorId: uuid("author_id").notNull(),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull().default(""),
     slug: text("slug").notNull(),
     genre: poemGenre("genre").notNull().default("emotional"),
@@ -131,7 +184,9 @@ export const ideas = pgTable(
   "ideas",
   {
     id: id(),
-    authorId: uuid("author_id").notNull(),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull().default(""),
     body: jsonb("body"),
     tags: text("tags")
@@ -148,4 +203,34 @@ export const ideas = pgTable(
     deletedAt: deletedAt(),
   },
   (t) => [index("ideas_author_idx").on(t.authorId, t.position)],
+);
+
+/** Saved copies of a chapter or poem, taken when it is finished and every few saves. */
+export const revisions = pgTable(
+  "revisions",
+  {
+    id: id(),
+    targetType: text("target_type").notNull(), // "section" | "poem"
+    targetId: uuid("target_id").notNull(),
+    version: integer("version").notNull(),
+    title: text("title").notNull().default(""),
+    content: jsonb("content"),
+    contentText: text("content_text").notNull().default(""),
+    reason: text("reason").notNull().default("autosave"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("revisions_target_idx").on(t.targetType, t.targetId, t.createdAt)],
+);
+
+/** One like per anonymous device per work. `deviceHash` is a hash, never the raw device id. */
+export const likes = pgTable(
+  "likes",
+  {
+    id: id(),
+    targetType: text("target_type").notNull(), // "book" | "poem"
+    targetId: uuid("target_id").notNull(),
+    deviceHash: text("device_hash").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("likes_unique").on(t.targetType, t.targetId, t.deviceHash)],
 );

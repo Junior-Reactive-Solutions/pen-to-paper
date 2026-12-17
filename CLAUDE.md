@@ -8,7 +8,7 @@ The full brief is in `docs/MASTER_PROMPT.md`. Read it before any feature work.
 
 ## Current phase
 
-**Phase 1 — Design system and Motion Lab** (1a, 1b and 1c built; awaiting the author's review). See `docs/PROJECT_LOG.md` for where the last session stopped.
+**Phase 1 — Design system and Motion Lab** (1a, 1b and 1c built; awaiting the author's review). **Phase 2 API built** (auth, data, search, public reads); see PROJECT_LOG. See `docs/PROJECT_LOG.md` for where the last session stopped.
 
 ## Local ports (78xx series, so other projects are never disturbed)
 
@@ -28,6 +28,7 @@ Never change these to common ports (3000, 5173, 5432, 8080).
 pnpm install
 pnpm db:up          # start local Postgres on 7832 (Docker)
 pnpm db:migrate     # apply Drizzle migrations
+pnpm --filter @ptp/api seed   # create the author account (needs AUTHOR_EMAIL, AUTHOR_PASSWORD in env)
 pnpm dev            # web on 7800 + API on 7801
 pnpm lint | pnpm typecheck | pnpm test | pnpm build
 ```

@@ -20,4 +20,9 @@ export default tseslint.config(
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
     },
   },
+  {
+    // API tests read JSON bodies of many shapes; typing each one would add noise, not safety.
+    files: ["apps/api/src/**/*.test.ts"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
 );
