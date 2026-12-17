@@ -10,7 +10,13 @@ export interface MotionPrefs {
 const Ctx = createContext<MotionPrefs>({});
 
 /** Lets Storybook and tests force a preference; the app leaves it unset. */
-export function MotionPrefsProvider({ value, children }: { value: MotionPrefs; children: ReactNode }) {
+export function MotionPrefsProvider({
+  value,
+  children,
+}: {
+  value: MotionPrefs;
+  children: ReactNode;
+}) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

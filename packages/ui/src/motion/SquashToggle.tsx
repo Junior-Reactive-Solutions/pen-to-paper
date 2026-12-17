@@ -16,7 +16,11 @@ export function SquashToggle({ checked, onCheckedChange, label }: SquashTogglePr
 
   function toggle() {
     if (!reduced && scope.current) {
-      void animate(scope.current, { scaleX: [1.3, 1], scaleY: [0.82, 1] }, { duration: 0.35, ease: "easeOut" });
+      void animate(
+        scope.current,
+        { scaleX: [1.3, 1], scaleY: [0.82, 1] },
+        { duration: 0.35, ease: "easeOut" },
+      );
     }
     onCheckedChange(!checked);
   }
