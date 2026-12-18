@@ -11,3 +11,5 @@ export { CursorSwirl } from "./CursorSwirl";
 export { cute, gentle, snappy } from "./springs";
 export { SquashToggle } from "./SquashToggle";
 export { tiltFromVelocity, useVelocityTilt } from "./useVelocityTilt";
+export { CrossfadeIcon } from "./CrossfadeIcon";
+export { MaskReveal } from "./MaskReveal";

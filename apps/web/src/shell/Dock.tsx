@@ -1,6 +1,6 @@
 import { Keyboard, Plus, SidebarSimple } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
-import { SearchExpand, SquashToggle } from "@ptp/ui/motion";
+import { CrossfadeIcon, SearchExpand, SquashToggle } from "@ptp/ui/motion";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import type { SearchGroup } from "@ptp/ui/motion";
@@ -43,6 +43,7 @@ interface DockProps {
   /** Called with the path of the chosen result. */
   onSearchSelect?: (path: string) => void;
   searchEmptyText?: string;
+  searchBusy?: boolean;
   onSearchQuery?: (q: string) => void;
   onSearchOpenChange: (open: boolean) => void;
   onToggleSidebar: () => void;
@@ -57,6 +58,7 @@ export function Dock({
   searchGroups = [],
   onSearchSelect,
   searchEmptyText,
+  searchBusy,
   onSearchQuery,
   onSearchOpenChange,
   onToggleSidebar,
@@ -66,10 +68,12 @@ export function Dock({
   return (
     <nav
       aria-label="Quick actions"
-      className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-window border border-sepia-line bg-page p-1.5 shadow-window"
+      className="fixed inset-x-0 bottom-5 z-40 mx-auto flex w-fit items-center gap-1 rounded-window border border-sepia-line bg-page p-1.5 shadow-window"
     >
       <DockButton label="Show or hide the sidebar" pressed={sidebarOpen} onClick={onToggleSidebar}>
-        <Icon icon={SidebarSimple} size="lg" />
+        <CrossfadeIcon iconKey={sidebarOpen ? "open" : "closed"}>
+          <Icon icon={SidebarSimple} size="lg" weight={sidebarOpen ? "fill" : "regular"} />
+        </CrossfadeIcon>
       </DockButton>
       <span aria-hidden="true" className="mx-1 h-6 w-px bg-sepia-line" />
       <DockButton label="New" soon>
@@ -78,6 +82,7 @@ export function Dock({
       <SearchExpand
         groups={searchGroups}
         emptyText={searchEmptyText}
+        busy={searchBusy}
         onQueryChange={onSearchQuery}
         onSelect={(path) => {
           onSearchSelect?.(path);

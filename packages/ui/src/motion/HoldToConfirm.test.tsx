@@ -47,3 +47,41 @@ describe("HoldToConfirm", () => {
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 });
+
+describe("HoldToConfirm on touch and mouse", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("cannot be selected, dragged or opened as a long-press menu", () => {
+    render(<HoldToConfirm label="delete" onConfirm={() => {}} />);
+    const btn = screen.getByRole("button", { name: /^Delete/ });
+    expect(btn.className).toContain("select-none");
+    expect(btn.className).toContain("touch-none");
+    expect(fireEvent.contextMenu(btn)).toBe(false);
+    expect(fireEvent.dragStart(btn)).toBe(false);
+  });
+
+  it("clears any selection the moment the hold begins", () => {
+    const spy = vi.spyOn(window, "getSelection");
+    render(<HoldToConfirm label="delete" onConfirm={() => {}} />);
+    fireEvent.pointerDown(screen.getByRole("button", { name: /^Delete/ }));
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
+  it("ignores a right click", () => {
+    const onConfirm = vi.fn();
+    render(<HoldToConfirm label="delete" onConfirm={onConfirm} duration={500} />);
+    const btn = screen.getByRole("button", { name: /^Delete/ });
+    fireEvent.pointerDown(btn, { button: 2 });
+    act(() => void vi.advanceTimersByTime(600));
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("pulses when the hold completes", () => {
+    render(<HoldToConfirm label="delete" onConfirm={() => {}} duration={500} />);
+    fireEvent.pointerDown(screen.getByRole("button", { name: /^Delete/ }));
+    act(() => void vi.advanceTimersByTime(500));
+    expect(screen.getByTestId("confirm-pulse")).toBeInTheDocument();
+  });
+});

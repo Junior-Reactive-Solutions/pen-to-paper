@@ -102,3 +102,35 @@ describe("SearchExpand", () => {
     expect(screen.getByRole("combobox")).toBeInTheDocument();
   });
 });
+
+describe("SearchExpand panel", () => {
+  it("scrolls inside a height limit so a long list never runs off the screen", () => {
+    render(<SearchExpand groups={groups} />);
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    const panel = screen.getByRole("listbox").parentElement!;
+    expect(panel.className).toContain("overflow-y-auto");
+    expect(panel.className).toMatch(/max-h-/);
+  });
+
+  it("narrows to one kind of result and back to all", () => {
+    render(<SearchExpand groups={groups} />);
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("button", { name: "Poems" }));
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+  });
+
+  it("shows a searching state at once while an answer is on its way", () => {
+    render(<SearchExpand groups={[]} busy />);
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(screen.getByRole("status", { name: "Searching" })).toBeInTheDocument();
+  });
+
+  it("keeps the list in the page flow inside a sheet", () => {
+    render(<SearchExpand groups={groups} alwaysOpen />);
+    const panel = screen.getByRole("listbox").parentElement!;
+    expect(panel.className).not.toContain("absolute");
+    expect(panel.className).toContain("overflow-y-auto");
+  });
+});

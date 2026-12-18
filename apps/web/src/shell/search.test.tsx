@@ -44,7 +44,7 @@ describe("Ctrl+K search", () => {
     const box = openSearch();
     await typeAndWait(box, "salt");
     expect(fetchMock).toHaveBeenCalledWith("/api/studio/search?q=salt", expect.anything());
-    expect(screen.getByText("Novels")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Novels" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Dusk (The Salt Road)" })).toBeInTheDocument();
   });
 

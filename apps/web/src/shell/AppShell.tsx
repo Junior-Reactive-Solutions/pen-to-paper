@@ -126,6 +126,7 @@ export function AppShell() {
           searchGroups={search.groups}
           onSearchSelect={(path) => navigate(path)}
           searchEmptyText={search.emptyText}
+          searchBusy={search.busy}
           onSearchQuery={search.onQueryChange}
           onSearchOpenChange={setSearchOpen}
           onToggleSidebar={sidebar.toggle}
@@ -175,6 +176,7 @@ export function AppShell() {
           <SearchExpand
             groups={search.groups}
             emptyText={search.emptyText}
+            busy={search.busy}
             onQueryChange={search.onQueryChange}
             onSelect={(path) => {
               navigate(path);

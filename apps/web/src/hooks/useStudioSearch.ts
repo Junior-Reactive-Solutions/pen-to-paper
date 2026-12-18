@@ -38,9 +38,11 @@ function toGroups(f: Found): SearchGroup[] {
 }
 
 /** Searches the author's own work as they type, waiting a moment between keystrokes. */
-export function useStudioSearch(delayMs = 250) {
+export function useStudioSearch(delayMs = 150) {
   const [groups, setGroups] = useState<SearchGroup[]>([]);
   const [emptyText, setEmptyText] = useState(IDLE);
+  // Set the instant a key is pressed, so the panel responds well inside 400 ms (Doherty).
+  const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const controller = useRef<AbortController>(undefined);
 
@@ -60,8 +62,10 @@ export function useStudioSearch(delayMs = 250) {
       if (!q) {
         setGroups([]);
         setEmptyText(IDLE);
+        setBusy(false);
         return;
       }
+      setBusy(true);
       timer.current = setTimeout(async () => {
         const abort = new AbortController();
         controller.current = abort;
@@ -72,22 +76,25 @@ export function useStudioSearch(delayMs = 250) {
           if (res.status === 401 || res.status === 503) {
             setGroups([]);
             setEmptyText(SIGN_IN);
+            setBusy(false);
             return;
           }
           if (!res.ok) throw new Error("search failed");
           const found = toGroups((await res.json()) as Found);
           setGroups(found);
           setEmptyText(NOTHING);
+          setBusy(false);
         } catch (err) {
           if (abort.signal.aborted) return;
           void err;
           setGroups([]);
           setEmptyText("Search is unavailable right now");
+          setBusy(false);
         }
       }, delayMs);
     },
     [delayMs],
   );
 
-  return { groups, emptyText, onQueryChange };
+  return { groups, emptyText, busy, onQueryChange };
 }

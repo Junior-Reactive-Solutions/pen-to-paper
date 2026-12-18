@@ -1,6 +1,6 @@
 import { X } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useDragControls } from "motion/react";
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useMediaQuery, WIDE } from "../hooks/useMediaQuery";
 
@@ -21,6 +21,7 @@ export function Sheet({ open, onClose, title, description, children }: SheetProp
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
+  const drag = useDragControls();
 
   useEffect(() => {
     if (!open) return;
@@ -53,7 +54,7 @@ export function Sheet({ open, onClose, title, description, children }: SheetProp
     <AnimatePresence>
       {open && (
         <motion.div
-          className={`fixed inset-0 z-50 flex bg-scrim ${wide ? "items-center justify-center p-4" : "items-end"}`}
+          className={`fixed inset-0 z-50 flex bg-scrim backdrop-blur-[3px] ${wide ? "items-center justify-center p-4" : "items-end"}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -71,16 +72,30 @@ export function Sheet({ open, onClose, title, description, children }: SheetProp
                 ? "max-h-[85dvh] max-w-lg rounded-window p-6"
                 : "max-h-[90dvh] rounded-t-window px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
             }`}
+            // On a phone the sheet can be pulled down from its handle. It resists like rubber past the
+            // top, follows the finger down, and lets go if pulled far or flicked.
+            drag={wide ? false : "y"}
+            dragControls={drag}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.06, bottom: 0.7 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 110 || info.velocity.y > 600) onClose();
+            }}
             initial={wide ? { opacity: 0, scale: 0.96, y: 8 } : { y: "100%" }}
             animate={wide ? { opacity: 1, scale: 1, y: 0 } : { y: 0 }}
             exit={wide ? { opacity: 0, scale: 0.98 } : { y: "100%" }}
-            transition={{ type: "spring", stiffness: 500, damping: 32 }}
+            transition={{ type: "spring", stiffness: 500, damping: 32, delay: 0.03 }}
           >
             {!wide && (
               <div
                 aria-hidden="true"
-                className="mx-auto mb-3 h-1 w-10 rounded-full bg-sepia-line"
-              />
+                data-testid="sheet-handle"
+                onPointerDown={(e) => drag.start(e)}
+                className="-mx-5 -mt-3 mb-1 grid h-9 cursor-grab touch-none place-items-center active:cursor-grabbing"
+              >
+                <span className="h-1 w-10 rounded-full bg-sepia-line" />
+              </div>
             )}
             <div className="mb-1 flex items-start justify-between gap-4">
               <h2 id={titleId} className="font-heading text-heading font-semibold italic text-ink">
@@ -90,13 +105,19 @@ export function Sheet({ open, onClose, title, description, children }: SheetProp
                 type="button"
                 onClick={onClose}
                 aria-label={`Close ${title.toLowerCase()}`}
-                className="grid size-9 shrink-0 place-items-center rounded-control text-sepia hover:bg-sepia-wash"
+                className="grid size-11 shrink-0 place-items-center rounded-control text-sepia hover:bg-sepia-wash"
               >
                 <Icon icon={X} />
               </button>
             </div>
             {description && <p className="mb-5 text-small text-sepia-muted">{description}</p>}
-            {children}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, delay: 0.1, ease: "easeOut" }}
+            >
+              {children}
+            </motion.div>
           </motion.div>
         </motion.div>
       )}

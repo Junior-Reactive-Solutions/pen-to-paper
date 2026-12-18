@@ -9,6 +9,7 @@ import {
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
+import { MaskReveal } from "@ptp/ui/motion";
 import { motion } from "motion/react";
 import { Link } from "react-router";
 import { Cover } from "../features/Cover";
@@ -52,10 +53,12 @@ export function StudioHome() {
         <p className="text-small font-medium uppercase tracking-wide text-sepia-muted">
           The writer’s desk
         </p>
-        <h1 className="mt-1 font-heading text-display font-semibold italic tracking-tight text-ink">
-          {greeting()}
-          {first ? `, ${first}` : ""}.
-        </h1>
+        <MaskReveal from="bottom">
+          <h1 className="mt-1 font-heading text-display font-semibold italic tracking-tight text-ink">
+            {greeting()}
+            {first ? `, ${first}` : ""}.
+          </h1>
+        </MaskReveal>
       </motion.header>
 
       <motion.section variants={rise} aria-labelledby="continue" className="mb-10">

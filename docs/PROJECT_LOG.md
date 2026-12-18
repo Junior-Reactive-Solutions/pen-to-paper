@@ -188,3 +188,8 @@ Migrations 0001 and 0002 applied to the Neon database (with the author's approva
 
 **What was done:** Flutterwave adapter (tested with a fake Flutterwave); `/account` page; `PATCH /account/me`; input cleaning; rate limits, session and header hardening; `seed:reader` script; live Neon migration and seeding; Vercel deploy.
 **Not done:** real payments (need the Flutterwave keys and webhook hash); the sample covers still hotlink Unsplash.
+
+### 2026-12-18 — Hold fix, search panel, design rules, phone tab bar
+
+**Done:** the changes in D-023. **Verified:** component tests (hold, search, crossfade), shell tests, lint, typecheck; phone and laptop checked in the browser (search sheet and dock search, new tab bar).
+**Not verified:** the rubber-band pull and the long-press behaviour on a real phone (simulated only); the live site picks the changes up on deploy.
