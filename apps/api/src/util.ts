@@ -46,3 +46,20 @@ export function likePattern(q: string): string {
 export function all(...conds: Array<SQL | undefined>) {
   return and(...conds);
 }
+
+/**
+ * Cleans a name typed by a person before it is stored: control and invisible characters go,
+ * angle brackets go (so it can never be read as markup), spaces collapse, and it is trimmed and
+ * cut to length. The screen also escapes everything it draws; this is the second lock.
+ */
+export function cleanName(input: string, max = 80): string {
+  return (
+    input
+      .normalize("NFKC")
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, max)
+  );
+}

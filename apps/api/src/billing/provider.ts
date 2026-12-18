@@ -10,6 +10,9 @@ export interface CollectRequest {
   msisdn: string;
   network: Network;
   description: string;
+  /** The reader's own details, which the aggregator wants on its receipt. */
+  email?: string;
+  name?: string;
 }
 
 export interface ProviderResult {

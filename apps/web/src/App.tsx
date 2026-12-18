@@ -8,6 +8,7 @@ const PublicLayout = lazy(() =>
   import("./read/PublicLayout").then((m) => ({ default: m.PublicLayout })),
 );
 const SignIn = lazy(() => import("./pages/SignIn").then((m) => ({ default: m.SignIn })));
+const Account = lazy(() => import("./pages/Account").then((m) => ({ default: m.Account })));
 const Register = lazy(() => import("./pages/SignIn").then((m) => ({ default: m.Register })));
 const StudioHome = lazy(() =>
   import("./pages/StudioHome").then((m) => ({ default: m.StudioHome })),
@@ -59,6 +60,7 @@ export function App() {
       <Routes>
         <Route path="sign-in" element={later(<SignIn />)} />
         <Route path="register" element={later(<Register />)} />
+        <Route path="account" element={later(<Account />)} />
         {/* The book view takes the whole screen, outside the Reading Room's frame. */}
         <Route path="read/n/:slug/:chapterId/pages" element={later(<BookView />)} />
         {/* Readers' side: the front page and the whole Reading Room share one frame. */}

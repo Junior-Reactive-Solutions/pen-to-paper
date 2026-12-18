@@ -64,3 +64,44 @@ export async function signOut(): Promise<void> {
     body: "{}",
   });
 }
+
+export async function updateName(name: string): Promise<AuthResult> {
+  try {
+    const res = await fetch("/api/account/me", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    if (res.ok) return { ok: true };
+    const data = (await res.json().catch(() => null)) as { error?: string } | null;
+    return { ok: false, message: data?.error ?? "Your name could not be saved." };
+  } catch {
+    return { ok: false, message: "Pen to Paper could not be reached. Check your connection." };
+  }
+}
+
+/** Changes the password and signs every other device out, so a stolen session stops working. */
+export async function changePassword(current: string, next: string): Promise<AuthResult> {
+  try {
+    const res = await fetch("/api/auth/change-password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        currentPassword: current,
+        newPassword: next,
+        revokeOtherSessions: true,
+      }),
+    });
+    if (res.ok) return { ok: true };
+    if (res.status === 429)
+      return { ok: false, message: "Too many tries. Wait a few minutes, then try again." };
+    const data = (await res.json().catch(() => null)) as { code?: string } | null;
+    if (data?.code === "INVALID_PASSWORD")
+      return { ok: false, message: "Your current password is not right." };
+    if (data?.code === "PASSWORD_TOO_SHORT")
+      return { ok: false, message: "Use at least 10 characters for the new password." };
+    return { ok: false, message: "The password could not be changed." };
+  } catch {
+    return { ok: false, message: "Pen to Paper could not be reached. Check your connection." };
+  }
+}

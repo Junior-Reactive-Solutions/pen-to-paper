@@ -164,3 +164,12 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **Inputs.** A finger swipes (sideways, at least 48 px, more across than down) or taps the outer third of a page; the arrow keys, Page Up, Page Down, Space, Home and End work on a keyboard. A mouse drag is left for selecting text. The controls fade after a few seconds and come back at a touch.
 - **Chapters join up.** Turning past the last page opens the next chapter; turning back from the first opens the previous chapter at its last page. A locked chapter points to the unlock page instead.
 - **The place is kept as a fraction** of the chapter, and only the reader's own turns move it, so re-counting pages (fonts arriving, rotating a phone) never drifts it.
+
+### D-022 · Flutterwave, account page and hardening — accepted (2026-12-18)
+
+- **Aggregator: Flutterwave** (MTN and Airtel Uganda). The adapter starts a charge with our payment id as the reference, and never believes a browser or a callback alone: it asks Flutterwave for the transaction by reference and checks the reference, status, currency and amount. Callbacks need the secret hash header. Live payments stay closed until `BILLING_ENABLED=true`, `BILLING_PROVIDER=flutterwave`, `FLUTTERWAVE_SECRET_KEY` and `FLUTTERWAVE_WEBHOOK_HASH` are set; the webhook address is `/api/billing/callback`.
+- **Account page** (`/account`): change name, change password (signs other devices out). Email and role cannot be changed by any route; extra fields are refused, not ignored.
+- **Input cleaning:** names lose control, invisible and direction-changing characters and angle brackets, collapse spaces and are length-capped, both at sign-up and on update. The screen also never renders anything as markup.
+- **Hardening:** strict headers (HSTS, a content security policy that allows only our own scripts and the two image hosts, no framing, permissions policy), sign-in limited to 6 tries a minute, sign-up 10 an hour, password changes 5 per 10 minutes, passwords 10 to 128 characters, sessions 14 days and refreshed daily, httpOnly same-site cookies.
+- **Known limit:** the sign-in limits are counted per server instance, so they slow guessing rather than stop a determined, distributed attack; a shared store would be the next step if the site grows.
+- **Weak chosen password (accepted by the author):** the live author password `writer2026` is short and guessable. Recorded as the author's own decision; the account page lets her change it.

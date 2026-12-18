@@ -183,3 +183,8 @@ Migrations 0001 and 0002 applied to the Neon database (with the author's approva
 **Verified:** 8 unit tests for the page arithmetic and gestures, 8 component tests (keys, swipes both ways, an up-and-down swipe ignored, Escape and X, locked chapter, entry link); full web suite; lint, typecheck, build, budgets (entry 181.8 KB, the view loads on demand). In the browser: laptop spread with a turn caught mid-air, chapter-to-chapter turns, the end-of-chapter page; phone in Night with touch swipes both ways and the place kept across a reload.
 **Bugs found while verifying:** see C-008 (page count not run; place drifting).
 **Not done / not verified:** not tried with a real finger on a real phone (touch was simulated with pointer events); poems open in their own page, not the book view; the turn does not follow the finger as it drags (it turns once the swipe ends).
+
+### 2026-12-18 — Flutterwave, account page, security, going live
+
+**What was done:** Flutterwave adapter (tested with a fake Flutterwave); `/account` page; `PATCH /account/me`; input cleaning; rate limits, session and header hardening; `seed:reader` script; live Neon migration and seeding; Vercel deploy.
+**Not done:** real payments (need the Flutterwave keys and webhook hash); the sample covers still hotlink Unsplash.

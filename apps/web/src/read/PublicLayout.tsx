@@ -38,6 +38,7 @@ function AccountArea() {
       </div>
     );
   const items = [
+    { id: "account", label: "Your account", onSelect: () => navigate("/account") },
     ...(me.data.role === "author"
       ? [{ id: "studio", label: "Open the studio", onSelect: () => navigate("/studio") }]
       : []),

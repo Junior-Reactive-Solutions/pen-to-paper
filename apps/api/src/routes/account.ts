@@ -1,7 +1,8 @@
 import { z, type OpenAPIHono } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { and, eq, isNull } from "drizzle-orm";
-import { books, entitlements, payments, type Database } from "@ptp/db";
+import { books, entitlements, payments, user as users, type Database } from "@ptp/db";
+import { cleanName } from "../util";
 import type { Auth } from "../auth";
 import { detectNetwork, normalizeUgPhone, phoneHint } from "../billing/phone";
 import type { PaymentProvider, ProviderResult } from "../billing/provider";
@@ -116,6 +117,25 @@ export function registerAccount(
   });
 
   endpoint(app, {
+    method: "patch",
+    path: "/account/me",
+    summary: "Update your own details",
+    description:
+      "Only the display name can change here. Email and role are never changed by this route; the password has its own sign-in route.",
+    tag: "Account",
+    secured: true,
+    body: z.object({ name: z.string().max(200) }).strict(),
+    handler: async ({ c, body }) => {
+      const user = await need(c);
+      limit(`profile:${user.id}`, 20);
+      const name = cleanName(body.name);
+      if (name.length < 2) throw new HttpError(400, "Please enter a name of at least 2 letters.");
+      await db.update(users).set({ name, updatedAt: new Date() }).where(eq(users.id, user.id));
+      return { ...user, name };
+    },
+  });
+
+  endpoint(app, {
     method: "get",
     path: "/account/library",
     summary: "Books this reader has unlocked",
@@ -189,6 +209,8 @@ export function registerAccount(
           msisdn,
           network,
           description: `Pen to Paper: ${book.title}`.slice(0, 60),
+          email: user.email,
+          name: user.name,
         });
         if (result.providerRef)
           await db

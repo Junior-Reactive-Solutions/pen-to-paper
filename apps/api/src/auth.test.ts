@@ -61,6 +61,33 @@ describe("accounts", () => {
     expect((await author.call("/studio/books")).status).toBe(200);
   });
 
+  it("lets people change only their name, cleaned of markup and tricks", async () => {
+    const reader = await h.reader("namer@example.test");
+    const res = await reader.call("/account/me", {
+      method: "PATCH",
+      body: { name: "  <b>Ama</b>\u202e  Okot  " },
+    });
+    expect(res.status).toBe(200);
+    expect(await (await reader.call("/account/me")).json()).toMatchObject({
+      name: "bAma/b Okot",
+      role: "reader",
+    });
+    // Role, email and any other field are refused, never quietly applied.
+    for (const body of [
+      { name: "Ama", role: "author" },
+      { name: "Ama", email: "x@y.test" },
+    ]) {
+      expect((await reader.call("/account/me", { method: "PATCH", body })).status).toBe(400);
+    }
+    expect(
+      (await reader.call("/account/me", { method: "PATCH", body: { name: "<>" } })).status,
+    ).toBe(400);
+    expect(await (await reader.call("/account/me")).json()).toMatchObject({ role: "reader" });
+    expect(
+      (await h.anonymous("/account/me", { method: "PATCH", body: { name: "Ama" } })).status,
+    ).toBe(401);
+  });
+
   it("asks for sign-in on account routes", async () => {
     expect((await h.anonymous("/account/me")).status).toBe(401);
   });

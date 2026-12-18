@@ -3,6 +3,7 @@ import type { Database } from "@ptp/db";
 import type { AppDeps } from "./app";
 import { createAuth } from "./auth";
 import type { PaymentProvider } from "./billing/provider";
+import { FlutterwaveProvider } from "./billing/flutterwave";
 import { SimulatedProvider } from "./billing/simulated";
 
 /**
@@ -23,6 +24,15 @@ export function paymentsFromEnv(
       return null;
     }
     return new SimulatedProvider(Number(env.BILLING_SIMULATED_DELAY_MS ?? 4000));
+  }
+  if (name === "flutterwave") {
+    if (!env.FLUTTERWAVE_SECRET_KEY || !env.FLUTTERWAVE_WEBHOOK_HASH) {
+      console.error(
+        "Flutterwave needs FLUTTERWAVE_SECRET_KEY and FLUTTERWAVE_WEBHOOK_HASH; payments stay closed.",
+      );
+      return null;
+    }
+    return new FlutterwaveProvider(env.FLUTTERWAVE_SECRET_KEY, env.FLUTTERWAVE_WEBHOOK_HASH);
   }
   console.error(`No adapter for BILLING_PROVIDER=${name} yet; payments stay closed.`);
   return null;
