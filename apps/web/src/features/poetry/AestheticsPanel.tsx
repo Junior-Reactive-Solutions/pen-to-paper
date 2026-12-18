@@ -1,6 +1,6 @@
 import { WarningCircle } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
-import { useState } from "react";
+import { PicturePicker } from "../PicturePicker";
 import { uploadCover } from "../upload";
 import { BTN, FIELD } from "../ui";
 import {
@@ -90,7 +90,6 @@ export function AestheticsPanel({
   value: Aesthetic;
   onChange: (next: Aesthetic) => void;
 }) {
-  const [upload, setUpload] = useState("");
   const report = readability(value);
   const set = (patch: Partial<Aesthetic>) => onChange({ ...value, ...patch });
 
@@ -107,31 +106,18 @@ export function AestheticsPanel({
           </Choice>
         ))}
       </Group>
-      <label className="mb-4 block text-small text-ink">
-        Background picture
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          className="mt-1 block w-full text-small"
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            setUpload("");
-            try {
-              const url = await uploadCover(file);
-              const average = await measureAverage(url);
-              set({ background: { ...value.background, kind: "image", url, average } });
-            } catch (err) {
-              setUpload(err instanceof Error ? err.message : "Upload failed.");
-            }
+      <div className="mb-4">
+        <PicturePicker
+          label="Background picture"
+          currentUrl={value.background.kind === "image" ? value.background.url : undefined}
+          hint="Put a picture behind the poem. Drop one here, or tap to browse."
+          onPick={async (file) => {
+            const url = await uploadCover(file);
+            const average = await measureAverage(url);
+            set({ background: { ...value.background, kind: "image", url, average } });
           }}
         />
-      </label>
-      {upload && (
-        <p role="alert" className="-mt-2 mb-3 text-caption text-sepia">
-          {upload}
-        </p>
-      )}
+      </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3">
         <label className="text-small text-ink">

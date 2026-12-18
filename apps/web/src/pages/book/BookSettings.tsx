@@ -5,6 +5,7 @@ import { BOOK_STATUSES } from "@ptp/shared";
 import { COVER_CLOTHS, COVER_ORNAMENTS, Cover } from "../../features/Cover";
 import { BTN, FIELD } from "../../features/ui";
 import { api } from "../../lib/http";
+import { PicturePicker } from "../../features/PicturePicker";
 import { uploadCover } from "../../features/upload";
 import { useAction } from "../../lib/studio";
 import type { BookDetail, CoverStyle } from "../../lib/types";
@@ -22,7 +23,6 @@ export function BookSettings({ book }: { book: BookDetail }) {
     status: book.status,
   });
   const [cover, setCover] = useState<CoverStyle>(book.coverStyle ?? {});
-  const [uploadError, setUploadError] = useState("");
   const save = useAction(
     () =>
       api(`/studio/books/${book.id}`, {
@@ -122,31 +122,12 @@ export function BookSettings({ book }: { book: BookDetail }) {
             ))}
           </div>
         </fieldset>
-        <div>
-          <label className="block text-small text-sepia">
-            Cover picture
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="mt-1 block w-full text-small"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                setUploadError("");
-                try {
-                  setCover({ kind: "image", url: await uploadCover(file) });
-                } catch (err) {
-                  setUploadError(err instanceof Error ? err.message : "Upload failed.");
-                }
-              }}
-            />
-          </label>
-          {uploadError && (
-            <p role="alert" className="mt-1 text-caption text-sepia">
-              {uploadError}
-            </p>
-          )}
-        </div>
+        <PicturePicker
+          label="Cover picture"
+          currentUrl={cover.kind === "image" ? cover.url : undefined}
+          hint="Use your own picture as the cover. Drop one here, or tap to browse."
+          onPick={async (file) => setCover({ kind: "image", url: await uploadCover(file) })}
+        />
         <div className="border-t border-sepia-line pt-4">
           <p className="mb-2 text-small text-sepia">Moves the book to the trash for 30 days.</p>
           <HoldToConfirm
