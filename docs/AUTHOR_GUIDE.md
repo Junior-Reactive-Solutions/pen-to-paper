@@ -52,7 +52,7 @@ Readers find published work on the front page and in **Browse**. They can switch
 
 ## Sample books
 
-The site can show six example novels and eight example poems so the Reading Room is never empty. They are tagged _example_. Delete them one by one from the studio, or all at once with `pnpm --filter @ptp/api seed:demo --remove`.
+The live site keeps two example novels and two example poems so the Reading Room is never empty. They are tagged _example_. Delete them one by one from the studio, or all at once with `pnpm --filter @ptp/api seed:demo --remove`. The full set of fourteen can be added back with `seed:demo`.
 
 ## Search and shortcuts
 

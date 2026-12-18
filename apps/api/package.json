@@ -11,7 +11,8 @@
     "test": "vitest run",
     "seed": "tsx src/seed.ts",
     "seed:demo": "tsx src/seed-demo.ts",
-    "seed:reader": "tsx src/seed-reader.ts"
+    "seed:reader": "tsx src/seed-reader.ts",
+    "handover": "tsx src/handover.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",

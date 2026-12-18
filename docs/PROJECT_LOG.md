@@ -206,3 +206,8 @@ Migrations 0001 and 0002 applied to the Neon database (with the author's approva
 **Done:** the change of chapter in the book view (D-025). **Where:** `apps/web/src/read/{TitleCard.tsx,BookView.tsx}`, `lib/public.ts`.
 **Verified:** component tests (the card names the chapter, leaves, and is skipped for a locked one); in the browser, both directions on laptop in Paper and phone in Night, a chapter delayed 3.5 seconds, cutting the rest short, reduced motion.
 **Not verified:** a real phone.
+
+### 2026-12-18 — Trimmed for handover
+
+**Done:** the live database now holds two novels (The Lighthouse Keeper's Daughter, Rain Over Kampala) and two poems (The Sky Over My Mother's House, The Chapel Path); the rest and seven empty test poems were deleted. Added `pnpm --filter @ptp/api handover` and `docs/HANDOVER.md`.
+**Not verified:** the handover script has not been run against a real second account.
