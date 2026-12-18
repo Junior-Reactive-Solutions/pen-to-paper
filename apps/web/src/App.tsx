@@ -1,16 +1,22 @@
 import { CursorSwirl } from "@ptp/ui/motion";
 import { lazy, Suspense, type ReactElement } from "react";
 import { Navigate, Route, Routes } from "react-router";
-import { Landing } from "./pages/Landing";
-import { SignIn } from "./pages/SignIn";
 import { NotFound } from "./pages/NotFound";
-import { StudioProgress } from "./pages/StudioProgress";
 
 // Each area loads when it is opened, so the first page a visitor sees stays small.
 const PublicLayout = lazy(() =>
   import("./read/PublicLayout").then((m) => ({ default: m.PublicLayout })),
 );
+const SignIn = lazy(() => import("./pages/SignIn").then((m) => ({ default: m.SignIn })));
+const Register = lazy(() => import("./pages/SignIn").then((m) => ({ default: m.Register })));
+const StudioHome = lazy(() =>
+  import("./pages/StudioHome").then((m) => ({ default: m.StudioHome })),
+);
+const StudioProgress = lazy(() =>
+  import("./pages/StudioProgress").then((m) => ({ default: m.StudioProgress })),
+);
 const Read = lazy(() => import("./read/Read").then((m) => ({ default: m.Read })));
+const Home = lazy(() => import("./read/Home").then((m) => ({ default: m.Home })));
 const ReadBook = lazy(() => import("./read/ReadBook").then((m) => ({ default: m.ReadBook })));
 const ReadChapter = lazy(() =>
   import("./read/ReadChapter").then((m) => ({ default: m.ReadChapter })),
@@ -49,18 +55,25 @@ export function App() {
     <>
       <CursorSwirl />
       <Routes>
-        <Route index element={<Landing />} />
-        <Route path="sign-in" element={<SignIn />} />
-        <Route path="read" element={later(<PublicLayout />)}>
-          <Route index element={later(<Read />)} />
-          <Route path="n/:slug" element={later(<ReadBook />)} />
-          <Route path="n/:slug/:chapterId" element={later(<ReadChapter />)} />
-          <Route path="p/:slug" element={later(<ReadPoem />)} />
+        <Route path="sign-in" element={later(<SignIn />)} />
+        <Route path="register" element={later(<Register />)} />
+        {/* Readers' side: the front page and the whole Reading Room share one frame. */}
+        <Route element={later(<PublicLayout />)}>
+          <Route index element={later(<Home />)} />
+          <Route path="read">
+            <Route index element={later(<Read />)} />
+            <Route path="n/:slug" element={later(<ReadBook />)} />
+            <Route path="n/:slug/:chapterId" element={later(<ReadChapter />)} />
+            <Route path="p/:slug" element={later(<ReadPoem />)} />
+          </Route>
         </Route>
         <Route path="reading-room" element={<Navigate to="/read" replace />} />
-        <Route element={<AppShell />}>
-          <Route path="studio" element={<StudioProgress />} />
-          <Route element={<RequireAuthor />}>
+        {/* Writer's side: the studio, for the author's account only. The guard sits outside the
+            shell, so a reader never sees the studio's sidebar or dock. */}
+        <Route element={<RequireAuthor />}>
+          <Route element={<AppShell />}>
+            <Route path="studio" element={later(<StudioHome />)} />
+            <Route path="studio/progress" element={later(<StudioProgress />)} />
             <Route path="studio/chapters/:id" element={later(<WritePage />)} />
             <Route path="library" element={later(<Library />)} />
             <Route path="library/:id" element={later(<BookWorkspace />)} />
@@ -69,6 +82,8 @@ export function App() {
             <Route path="ideas" element={later(<CreativeBox />)} />
             <Route path="trash" element={later(<TrashPage />)} />
           </Route>
+        </Route>
+        <Route element={<AppShell />}>
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

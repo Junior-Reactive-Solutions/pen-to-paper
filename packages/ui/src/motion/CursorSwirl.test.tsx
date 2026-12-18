@@ -1,6 +1,13 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { CursorSwirl, moteLook, motesForDistance, type Mote } from "./CursorSwirl";
+import {
+  bloomMotes,
+  CursorSwirl,
+  isTap,
+  moteLook,
+  motesForDistance,
+  type Mote,
+} from "./CursorSwirl";
 import { MotionPrefsProvider } from "./prefs";
 
 const mote = (over: Partial<Mote> = {}): Mote => ({
@@ -67,13 +74,13 @@ describe("CursorSwirl", () => {
     expect(container.querySelector("canvas")).toBeNull();
   });
 
-  it("is not drawn on touch screens", () => {
+  it("is drawn on touch screens too, for the tap bloom", () => {
     const { container } = render(
       <MotionPrefsProvider value={{ coarse: true }}>
         <CursorSwirl />
       </MotionPrefsProvider>,
     );
-    expect(container.querySelector("canvas")).toBeNull();
+    expect(container.querySelector("canvas")).not.toBeNull();
   });
 
   it("is hidden from screen readers and ignores the pointer when on", () => {
@@ -85,5 +92,27 @@ describe("CursorSwirl", () => {
     const c = container.querySelector("canvas")!;
     expect(c).toHaveAttribute("aria-hidden", "true");
     expect(c.className).toContain("pointer-events-none");
+  });
+});
+
+describe("the tap bloom", () => {
+  it("releases a small ring that stays close to the finger and fades", () => {
+    const ring = bloomMotes(50, 60, () => 0.5);
+    expect(ring).toHaveLength(9);
+    for (const m of ring) {
+      expect(m.reach).toBeLessThanOrEqual(24);
+      const end = moteLook({ ...m, age: m.life });
+      expect(end.alpha).toBe(0);
+    }
+    // The ring starts evenly spread around the tap.
+    const phases = ring.map((m) => m.phase);
+    expect(new Set(phases.map((p) => Math.round(p))).size).toBeGreaterThan(4);
+  });
+
+  it("blooms only for a short, still tap, never a scroll or a long press", () => {
+    const at = { x: 10, y: 10, t: 0 };
+    expect(isTap(at, { x: 12, y: 13, t: 120 })).toBe(true);
+    expect(isTap(at, { x: 10, y: 80, t: 120 })).toBe(false);
+    expect(isTap(at, { x: 10, y: 10, t: 900 })).toBe(false);
   });
 });

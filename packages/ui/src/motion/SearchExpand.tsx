@@ -1,4 +1,4 @@
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { MagnifyingGlass, X } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "../Icon";
@@ -25,6 +25,10 @@ interface SearchExpandProps {
   onOpenChange?: (open: boolean) => void;
   /** Keep the field open, for use inside a sheet. */
   alwaysOpen?: boolean;
+  /** Words in the empty field. */
+  placeholder?: string;
+  /** Show the word "Search" beside the magnifier, so the control is easy to spot on a phone. */
+  labelled?: boolean;
 }
 
 /** A magnifier that widens into a search field with grouped, keyboard-navigable results. */
@@ -37,6 +41,8 @@ export function SearchExpand({
   open: openProp,
   onOpenChange,
   alwaysOpen = false,
+  placeholder = "Search your library",
+  labelled = false,
 }: SearchExpandProps) {
   const reduced = useReducedMotion();
   const listId = useId();
@@ -45,6 +51,8 @@ export function SearchExpand({
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
   const trigger = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const wasOpen = useRef(false);
 
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
@@ -58,6 +66,30 @@ export function SearchExpand({
     if (wasOpen.current && !open) trigger.current?.focus();
     wasOpen.current = open;
   }, [open]);
+
+  // A tap or click anywhere else folds the field away again.
+  useEffect(() => {
+    if (!open || alwaysOpen) return;
+    const away = (e: PointerEvent) => {
+      if (box.current && e.target instanceof Node && !box.current.contains(e.target)) close();
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open, alwaysOpen]);
+
+  function close() {
+    setQuery("");
+    setActive(-1);
+    onQueryChange?.("");
+    setOpen(false);
+  }
+
+  function clear() {
+    setQuery("");
+    setActive(-1);
+    onQueryChange?.("");
+    input.current?.focus();
+  }
 
   function choose(id: string) {
     onSelect?.(id);
@@ -79,7 +111,7 @@ export function SearchExpand({
       }
     } else if (e.key === "Escape" && !alwaysOpen) {
       e.stopPropagation();
-      setOpen(false);
+      close();
     }
   }
 
@@ -91,9 +123,14 @@ export function SearchExpand({
         aria-label="Search"
         aria-expanded="false"
         onClick={() => setOpen(true)}
-        className="grid size-11 place-items-center rounded-control text-sepia hover:bg-sepia-wash focus-visible:outline-2 focus-visible:outline-ink"
+        className={
+          labelled
+            ? "flex h-10 items-center gap-2 rounded-full bg-sepia-wash px-4 text-small font-medium text-sepia hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
+            : "grid size-11 place-items-center rounded-control text-sepia hover:bg-sepia-wash focus-visible:outline-2 focus-visible:outline-ink"
+        }
       >
-        <Icon icon={MagnifyingGlass} size="lg" />
+        <Icon icon={MagnifyingGlass} size={labelled ? "md" : "lg"} />
+        {labelled && <span aria-hidden="true">Search</span>}
       </button>
     );
   }
@@ -101,6 +138,7 @@ export function SearchExpand({
   let index = -1;
   return (
     <motion.div
+      ref={box}
       className="relative"
       initial={reduced ? false : { width: 44 }}
       animate={{ width: "min(20rem, calc(100vw - 3rem))" }}
@@ -109,6 +147,7 @@ export function SearchExpand({
       <div className="flex h-11 items-center gap-2 rounded-control bg-sepia-wash px-3">
         <Icon icon={MagnifyingGlass} size="md" />
         <input
+          ref={input}
           autoFocus
           role="combobox"
           aria-label="Search"
@@ -117,7 +156,7 @@ export function SearchExpand({
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
           value={query}
-          placeholder="Search your library"
+          placeholder={placeholder}
           onChange={(e) => {
             setQuery(e.target.value);
             setActive(-1);
@@ -126,6 +165,16 @@ export function SearchExpand({
           onKeyDown={onKeyDown}
           className="min-w-0 flex-1 bg-transparent text-small text-ink outline-none placeholder:text-sepia-muted"
         />
+        {(!alwaysOpen || query) && (
+          <button
+            type="button"
+            aria-label={alwaysOpen ? "Clear search" : "Close search"}
+            onClick={alwaysOpen ? clear : close}
+            className="-mr-1.5 grid size-8 shrink-0 place-items-center rounded-full text-sepia hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
+          >
+            <Icon icon={X} size="sm" />
+          </button>
+        )}
       </div>
       <div
         className={`absolute inset-x-0 z-50 rounded-card border border-sepia-line bg-page p-2 shadow-window ${

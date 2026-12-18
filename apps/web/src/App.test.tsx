@@ -8,7 +8,7 @@ function renderApp() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/studio"]}>
+      <MemoryRouter initialEntries={["/studio/progress"]}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -24,22 +24,36 @@ const okHealth = {
   db: { ok: true, latencyMs: 3, migrations: 1 },
 };
 
+const author = { id: "u1", email: "a@b.test", name: "A", role: "author" };
+
+/** The signed-in author, and the given answer for the health check. */
+function serve(health: () => Promise<Response>) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      String(url).includes("/account/me")
+        ? new Response(JSON.stringify(author), { status: 200 })
+        : health(),
+    ),
+  );
+}
+
 describe("App", () => {
   beforeEach(() => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(JSON.stringify(okHealth), { status: 200 })),
-    );
+    serve(async () => new Response(JSON.stringify(okHealth), { status: 200 }));
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("shows the brand, the colour plan and the roadmap", () => {
+  it("shows the brand, the colour plan and the roadmap", async () => {
     renderApp();
-    expect(screen.getByRole("heading", { level: 1, name: "Pen to Paper" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Pen to Paper" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("60% Paper")).toBeInTheDocument();
     expect(screen.getByText("30% Sepia")).toBeInTheDocument();
     expect(screen.getByText("10% Ink")).toBeInTheDocument();
-    expect(screen.getByText("Foundations", { selector: "h3" })).toBeInTheDocument();
+    expect(screen.getByText("Foundations")).toBeInTheDocument();
+    expect(screen.getByText(/of 8 phases built/)).toBeInTheDocument();
   });
 
   it("reports a connected studio when the API and database answer", async () => {
@@ -49,10 +63,7 @@ describe("App", () => {
   });
 
   it("tells the user how to start things when the API is offline", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))),
-    );
+    serve(async () => Promise.reject(new TypeError("Failed to fetch")));
     renderApp();
     expect(await screen.findByText("API offline")).toBeInTheDocument();
     expect(screen.getByText(/pnpm dev/)).toBeInTheDocument();
@@ -64,10 +75,7 @@ describe("App", () => {
       status: "degraded",
       db: { ok: false, latencyMs: null, migrations: null, error: "down" },
     };
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(JSON.stringify(degraded), { status: 503 })),
-    );
+    serve(async () => new Response(JSON.stringify(degraded), { status: 503 }));
     renderApp();
     expect(await screen.findByText("Database offline")).toBeInTheDocument();
   });
@@ -81,16 +89,18 @@ describe("App", () => {
   });
 
   describe("keyboard shortcuts", () => {
-    it("opens and closes the shortcut sheet with ? and Escape", () => {
+    it("opens and closes the shortcut sheet with ? and Escape", async () => {
       renderApp();
+      await screen.findByRole("navigation", { name: "Studio" });
       fireEvent.keyDown(window, { key: "?", shiftKey: true });
       expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
       expect(screen.getByText(/Nothing here changes them/)).toBeInTheDocument();
       fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     });
 
-    it("switches theme with Ctrl+.", () => {
+    it("switches theme with Ctrl+.", async () => {
       renderApp();
+      await screen.findByRole("navigation", { name: "Studio" });
       const before = document.documentElement.dataset.theme;
       fireEvent.keyDown(window, { key: ".", ctrlKey: true });
       expect(document.documentElement.dataset.theme).not.toBe(before);

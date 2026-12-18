@@ -57,6 +57,39 @@ describe("SearchExpand", () => {
     expect(screen.getByRole("button", { name: "Search" })).toHaveFocus();
   });
 
+  it("closes with the X button and clears what was typed", () => {
+    const onQueryChange = vi.fn();
+    render(<SearchExpand groups={groups} onQueryChange={onQueryChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "em" } });
+    fireEvent.click(screen.getByRole("button", { name: "Close search" }));
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(onQueryChange).toHaveBeenLastCalledWith("");
+    expect(screen.getByRole("button", { name: "Search" })).toHaveFocus();
+  });
+
+  it("folds away when someone taps elsewhere", () => {
+    render(
+      <div>
+        <p>Elsewhere</p>
+        <SearchExpand groups={groups} />
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.pointerDown(screen.getByRole("combobox"));
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+    fireEvent.pointerDown(screen.getByText("Elsewhere"));
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it("offers to clear, not close, when always open", () => {
+    render(<SearchExpand groups={groups} alwaysOpen />);
+    expect(screen.queryByRole("button", { name: "Close search" })).toBeNull();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "em" } });
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(screen.getByRole("combobox")).toHaveValue("");
+  });
+
   it("says so when there is nothing to search", () => {
     render(<SearchExpand groups={[]} />);
     fireEvent.click(screen.getByRole("button", { name: "Search" }));

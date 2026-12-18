@@ -1,11 +1,14 @@
+import { LockSimple } from "@phosphor-icons/react";
+import { Icon } from "@ptp/ui/Icon";
 import { Link, useParams } from "react-router";
 import { Cover } from "../features/Cover";
 import { BTN, BTN_PRIMARY, Empty, Problem } from "../features/ui";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { ApiError } from "../lib/http";
-import { usePublicBook, type PublicChapterRow } from "../lib/public";
+import { formatPrice, usePublicBook, type PublicChapterRow } from "../lib/public";
 import { sectionLabel } from "../pages/book/Binder";
 import { LikeButton } from "./LikeButton";
+import { Paywall } from "./Paywall";
 import { readProgress } from "./reader";
 
 export const chapterName = (c: PublicChapterRow) =>
@@ -53,7 +56,17 @@ export function ReadBook() {
         </h1>
         {b.subtitle && <p className="mt-1 text-heading text-sepia">{b.subtitle}</p>}
         <p className="mt-2 text-small text-sepia">
-          {[b.genre, `${b.wordCount.toLocaleString()} words`].filter(Boolean).join(" · ")}
+          {[
+            b.genre,
+            `${b.wordCount.toLocaleString()} words`,
+            b.priceCents
+              ? b.owned
+                ? "Unlocked"
+                : formatPrice(b.priceCents, b.currency ?? "UGX")
+              : "Free to read",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
         {b.blurb && (
           <p className="mt-5 max-w-prose whitespace-pre-line text-body text-ink">{b.blurb}</p>
@@ -92,12 +105,30 @@ export function ReadBook() {
                 >
                   <span className="w-24 shrink-0 text-small text-sepia">{chapterName(c)}</span>
                   <span className="min-w-0 flex-1 truncate text-body text-ink">{c.title}</span>
-                  <span className="text-small text-sepia">{c.wordCount.toLocaleString()} w</span>
+                  {c.locked ? (
+                    <span className="flex items-center gap-1 text-small text-sepia">
+                      <Icon icon={LockSimple} size="sm" />
+                      <span className="sr-only">Locked</span>
+                    </span>
+                  ) : (
+                    <span className="text-small text-sepia">{c.wordCount.toLocaleString()} w</span>
+                  )}
                 </Link>
               </li>
             ))}
           </ol>
         )}
+        {b.priceCents && !b.owned && b.chapters.some((c) => c.locked) ? (
+          <div className="mt-8">
+            <Paywall
+              bookId={b.id}
+              title={b.title}
+              priceCents={b.priceCents}
+              currency={b.currency ?? "UGX"}
+              compact
+            />
+          </div>
+        ) : null}
       </div>
     </article>
   );

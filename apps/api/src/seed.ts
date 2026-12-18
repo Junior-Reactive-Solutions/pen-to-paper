@@ -21,10 +21,12 @@ const { db, client } = createDb();
 try {
   const existing = await db.select({ id: user.id }).from(user).where(eq(user.email, email));
   if (existing.length) {
-    console.log("The author account already exists. Nothing changed.");
+    await db.update(user).set({ role: "author" }).where(eq(user.email, email));
+    console.log("The account already exists. It is marked as the author's.");
   } else {
-    const auth = createAuth(db, { secret: randomBytes(32).toString("hex"), allowSignUp: true });
+    const auth = createAuth(db, { secret: randomBytes(32).toString("hex") });
     await auth.api.signUpEmail({ body: { email, password, name } });
+    await db.update(user).set({ role: "author" }).where(eq(user.email, email));
     console.log(`Author account created for ${email}.`);
   }
 } finally {

@@ -15,6 +15,9 @@ export interface PublicBook {
   wordCount: number;
   publishedAt: string | null;
   likes: number;
+  /** Set only while payments are open and the book has a price. */
+  priceCents?: number | null;
+  currency?: string | null;
 }
 export interface PublicChapterRow {
   id: string;
@@ -22,9 +25,11 @@ export interface PublicChapterRow {
   number: number | null;
   title: string;
   wordCount: number;
+  locked?: boolean;
 }
 export interface PublicBookDetail extends PublicBook {
   blurb: string | null;
+  owned?: boolean;
   chapters: PublicChapterRow[];
 }
 export interface PublicChapter extends PublicChapterRow {
@@ -83,3 +88,7 @@ export const getLike = (type: "book" | "poem", id: string) =>
   api<LikeState>(`/public/likes/${type}/${id}`);
 export const setLike = (type: "book" | "poem", id: string, on: boolean) =>
   api<LikeState>(`/public/likes/${type}/${id}`, { method: on ? "PUT" : "DELETE" });
+
+/** "UGX 2,000". Uganda shillings have no smaller unit, so the stored number is the shillings. */
+export const formatPrice = (amount: number, currency = "UGX") =>
+  `${currency} ${amount.toLocaleString("en-UG")}`;

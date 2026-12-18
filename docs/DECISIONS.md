@@ -145,3 +145,13 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **Backups.** Weekly encrypted dump (AES-256, symmetric passphrase) kept as a private 30-day workflow artifact; stops politely if the two secrets are not set. Restore rehearsed locally: encrypted, restored into an empty database, the book came back, a wrong passphrase fails.
 - **Health cron.** A daily `/api/health` call from Vercel (the free plan allows daily).
 - **Not added: Sentry.** It needs an account and a DSN, which is the author's call. Until then errors go to the function logs.
+
+### D-020 · Readers, billing and the front page (Phase 7) — accepted (2026-12-18)
+
+- **Two kinds of account.** `user.role` is `reader` (the default) or `author`. Anyone may register, and registration always makes a reader: the role cannot be sent by the browser (`input: false`) and is set to author only by the seed script. The studio API refuses any account that is not the author (403), and the web app's guard sits outside the studio shell, so a reader never sees the studio's sidebar.
+- **The front page is for readers.** `/` is a reading front page (featured novel, continue reading, new on the shelf, rows by genre, poems by mood). The writer's desk is `/studio`; the build tracker moved to `/studio/progress`. Each is linked from the other.
+- **Billing is provider-agnostic.** A `PaymentProvider` interface (`collect`, `status`, `readCallback`) sits behind one checkout, a polled status endpoint and a callback that is verified with the provider before it is believed. Payments settle once, in a transaction, and refuse an amount that does not match. Only a `simulated` provider exists so far (it moves no money and is refused in production); the live aggregator is the author's choice and will be one new adapter.
+- **Prices in whole shillings.** UGX has no minor unit, so `priceCents` holds shillings, UGX 500 to 5,000,000. Chapters marked free stay open; the rest answer 402 until the reader owns the book. With billing switched off every book reads free.
+- **Sample library.** Six short novels and eight poems, written for this site, with covers hotlinked from Unsplash (free licence, no attribution required) rather than stored. They are seeded on demand and tagged `example`, so they can be taken away in one command.
+- **Touch gets an ink bloom, not a trail.** A finger has no hover, so the cursor swirl's phone form is a small ring of motes under a light tap. It never fires on a scroll, swipe or long press, and is off with reduced motion.
+- **Search is always in sight on a phone.** The studio's phone top bar and the reader header carry a labelled Search button; an open search closes with its X, Escape or a tap elsewhere.

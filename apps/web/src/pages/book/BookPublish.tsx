@@ -1,6 +1,8 @@
 import { HoldToConfirm } from "@ptp/ui/motion";
+import { useState } from "react";
 import { Link } from "react-router";
-import { BTN, Problem } from "../../features/ui";
+import { BTN, BTN_PRIMARY, FIELD, Problem } from "../../features/ui";
+import { formatPrice } from "../../lib/public";
 import { api } from "../../lib/http";
 import { useAction } from "../../lib/studio";
 import type { BookDetail } from "../../lib/types";
@@ -29,6 +31,22 @@ export function BookPublish({ book }: { book: BookDetail }) {
     refresh,
   );
   const out = book.sections.filter((s) => s.status === "published").length;
+  const [price, setPrice] = useState(book.priceCents ? String(book.priceCents) : "");
+  const setPricing = useAction(
+    (amount: number | null) =>
+      api(`/studio/books/${book.id}`, {
+        method: "PATCH",
+        body: { priceCents: amount, currency: amount ? "UGX" : null },
+      }),
+    refresh,
+  );
+  const setFree = useAction(
+    ({ id, version, free }: { id: string; version: number; free: boolean }) =>
+      api(`/studio/sections/${id}`, { method: "PATCH", body: { version, isFreePreview: free } }),
+    refresh,
+  );
+  const amount = Number(price.replace(/[^\d]/g, ""));
+  const priceOk = amount >= 500 && amount <= 5_000_000;
 
   return (
     <div className="max-w-2xl space-y-8">
@@ -55,6 +73,54 @@ export function BookPublish({ book }: { book: BookDetail }) {
         {setBook.isError && <Problem error={setBook.error} />}
       </section>
 
+      <section aria-labelledby="pub-price">
+        <h2 id="pub-price" className="font-heading text-heading italic text-ink">
+          Price
+        </h2>
+        <p className="mt-1 text-body text-sepia">
+          {book.priceCents
+            ? `Readers pay ${formatPrice(book.priceCents, book.currency ?? "UGX")} once, by MTN MoMo or Airtel Money, to read past the free chapters.`
+            : "This book is free to read. Set a price to sell the full book and keep some chapters as a free preview."}
+        </p>
+        <form
+          className="mt-3 flex flex-wrap items-end gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (priceOk) setPricing.mutate(amount);
+          }}
+        >
+          <label className="text-small font-medium text-sepia">
+            Price in Uganda shillings
+            <input
+              inputMode="numeric"
+              placeholder="5000"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              className={`mt-1.5 w-40 ${FIELD}`}
+            />
+          </label>
+          <button type="submit" disabled={!priceOk || setPricing.isPending} className={BTN_PRIMARY}>
+            {book.priceCents ? "Change price" : "Set price"}
+          </button>
+          {book.priceCents ? (
+            <button
+              type="button"
+              className={BTN}
+              onClick={() => {
+                setPrice("");
+                setPricing.mutate(null);
+              }}
+            >
+              Make it free
+            </button>
+          ) : null}
+        </form>
+        {price && !priceOk && (
+          <p className="mt-2 text-small text-sepia">Between UGX 500 and UGX 5,000,000.</p>
+        )}
+        {setPricing.isError && <Problem error={setPricing.error} />}
+      </section>
+
       <section aria-labelledby="pub-chapters">
         <h2 id="pub-chapters" className="font-heading text-heading italic text-ink">
           Chapters
@@ -74,6 +140,21 @@ export function BookPublish({ book }: { book: BookDetail }) {
                       {on ? "Published" : s.status === "finished" ? "Finished" : "Draft"}
                     </p>
                   </div>
+                  {book.priceCents ? (
+                    <label className="flex items-center gap-2 text-small text-sepia">
+                      <input
+                        type="checkbox"
+                        checked={s.isFreePreview ?? true}
+                        disabled={setFree.isPending}
+                        onChange={(e) =>
+                          setFree.mutate({ id: s.id, version: s.version, free: e.target.checked })
+                        }
+                        className="size-4 accent-[var(--ink)]"
+                      />
+                      Free
+                      <span className="sr-only"> preview: {s.title || sectionLabel(s)}</span>
+                    </label>
+                  ) : null}
                   <button
                     type="button"
                     aria-pressed={on}

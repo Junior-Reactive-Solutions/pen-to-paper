@@ -1,9 +1,12 @@
-import { Keyboard, MagnifyingGlass } from "@phosphor-icons/react";
+import { ChartLineUp, Keyboard, MagnifyingGlass, SignOut } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
 import { SearchExpand, SquashToggle } from "@ptp/ui/motion";
 import { MotionConfig } from "motion/react";
 import { useMemo, useState } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, Outlet, useNavigate } from "react-router";
+import { NibMark } from "../components/NibMark";
+import { signOut } from "../lib/session";
 import { ShortcutSheet } from "../components/ShortcutSheet";
 import { useMediaQuery, WIDE } from "../hooks/useMediaQuery";
 import { usePageMeta } from "../hooks/usePageMeta";
@@ -30,6 +33,13 @@ export function AppShell() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const search = useStudioSearch();
+  const queryClient = useQueryClient();
+  async function leave() {
+    setMoreOpen(false);
+    await signOut();
+    queryClient.setQueryData(["me"], null);
+    navigate("/");
+  }
 
   const shortcuts = useMemo<Shortcut[]>(
     () => [
@@ -82,9 +92,26 @@ export function AppShell() {
 
   return (
     <MotionConfig reducedMotion="user">
+      {!wide && (
+        // On a phone the search sits in plain sight at the top, never tucked under "More".
+        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-sepia-line bg-page/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur">
+          <Link to="/studio" className="flex flex-1 items-center gap-2 py-2.5 text-ink">
+            <NibMark className="size-6" />
+            <span className="font-heading text-body font-semibold italic">Studio</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="flex h-10 items-center gap-2 rounded-full bg-sepia-wash px-4 text-small text-sepia hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
+          >
+            <Icon icon={MagnifyingGlass} />
+            Search
+          </button>
+        </header>
+      )}
       <div className="desk flex min-h-dvh">
         {wide && sidebar.open && <Sidebar />}
-        <main className="min-w-0 flex-1 px-5 pt-8 pb-32 md:px-10 md:pt-12">
+        <main className="min-w-0 flex-1 px-5 pt-6 pb-32 md:px-10 md:pt-12">
           <div className="mx-auto max-w-5xl">
             <Outlet />
           </div>
@@ -121,18 +148,10 @@ export function AppShell() {
               onCheckedChange={toggleTheme}
             />
           </div>
-          <button
-            type="button"
-            aria-label="Search"
-            onClick={() => {
-              setMoreOpen(false);
-              setSearchOpen(true);
-            }}
-            className={ROW}
-          >
-            <Icon icon={MagnifyingGlass} />
-            Search
-          </button>
+          <Link to="/studio/progress" onClick={() => setMoreOpen(false)} className={ROW}>
+            <Icon icon={ChartLineUp} />
+            Build progress
+          </Link>
           <button
             type="button"
             onClick={() => {
@@ -143,6 +162,10 @@ export function AppShell() {
           >
             <Icon icon={Keyboard} />
             Keyboard shortcuts
+          </button>
+          <button type="button" onClick={leave} className={ROW}>
+            <Icon icon={SignOut} />
+            Sign out
           </button>
         </div>
       </Sheet>
@@ -157,6 +180,7 @@ export function AppShell() {
               navigate(path);
               setSearchOpen(false);
             }}
+            placeholder="Search novels, poems and ideas"
             alwaysOpen
           />
         </Sheet>

@@ -4,6 +4,8 @@ import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { getCookie, setCookie } from "hono/cookie";
 import { books, likes, poems, sections, type Database } from "@ptp/db";
 import { POEM_GENRES } from "@ptp/shared";
+import type { Auth } from "../auth";
+import { ownsBook, sessionUser } from "./account";
 import { endpoint, HttpError } from "./common";
 import { searchWorks } from "./search";
 
@@ -37,8 +39,18 @@ export function registerPublic(
     db,
     deviceSecret,
     secureCookies,
-  }: { db: Database; deviceSecret: string; secureCookies: boolean },
+    auth = null,
+    billingOn = false,
+  }: {
+    db: Database;
+    deviceSecret: string;
+    secureCookies: boolean;
+    auth?: Auth | null;
+    /** When payments are open, priced books lock every chapter that is not a free preview. */
+    billingOn?: boolean;
+  },
 ) {
+  const priced = (price: number | null) => billingOn && Boolean(price);
   const likeCount = (type: "book" | "poem", target: typeof books.id | typeof poems.id) =>
     sql<number>`(select count(*)::int from ${likes} where ${likes.targetType} = ${type} and ${likes.targetId} = ${target})`;
 
@@ -49,23 +61,31 @@ export function registerPublic(
     description: "Newest first. Only published, public novels appear.",
     tag: "Reading Room",
     handler: async () =>
-      db
-        .select({
-          id: books.id,
-          title: books.title,
-          subtitle: books.subtitle,
-          slug: books.slug,
-          logline: books.logline,
-          genre: books.genre,
-          tags: books.tags,
-          coverStyle: books.coverStyle,
-          wordCount: books.wordCount,
-          publishedAt: books.publishedAt,
-          likes: likeCount("book", books.id),
-        })
-        .from(books)
-        .where(isLiveBook)
-        .orderBy(desc(books.publishedAt)),
+      (
+        await db
+          .select({
+            id: books.id,
+            title: books.title,
+            subtitle: books.subtitle,
+            slug: books.slug,
+            logline: books.logline,
+            genre: books.genre,
+            tags: books.tags,
+            coverStyle: books.coverStyle,
+            wordCount: books.wordCount,
+            publishedAt: books.publishedAt,
+            priceCents: books.priceCents,
+            currency: books.currency,
+            likes: likeCount("book", books.id),
+          })
+          .from(books)
+          .where(isLiveBook)
+          .orderBy(desc(books.publishedAt))
+      ).map((b) => ({
+        ...b,
+        priceCents: priced(b.priceCents) ? b.priceCents : null,
+        currency: priced(b.priceCents) ? b.currency : null,
+      })),
   });
 
   endpoint(app, {
@@ -74,7 +94,7 @@ export function registerPublic(
     summary: "A published novel and its published chapters",
     tag: "Reading Room",
     params: z.object({ slug: z.string().min(1).max(80) }),
-    handler: async ({ params }) => {
+    handler: async ({ c, params }) => {
       const [book] = await db
         .select({
           id: books.id,
@@ -88,18 +108,23 @@ export function registerPublic(
           coverStyle: books.coverStyle,
           wordCount: books.wordCount,
           publishedAt: books.publishedAt,
+          priceCents: books.priceCents,
+          currency: books.currency,
           likes: likeCount("book", books.id),
         })
         .from(books)
         .where(and(isLiveBook, eq(books.slug, params.slug)));
       if (!book) throw new HttpError(404, "Book not found");
-      const chapters = await db
+      const paid = priced(book.priceCents);
+      const owned = paid ? await ownsBook(db, await sessionUser(auth, c), book.id) : true;
+      const rows = await db
         .select({
           id: sections.id,
           kind: sections.kind,
           number: sections.number,
           title: sections.title,
           wordCount: sections.wordCount,
+          isFreePreview: sections.isFreePreview,
         })
         .from(sections)
         .where(
@@ -110,7 +135,17 @@ export function registerPublic(
           ),
         )
         .orderBy(asc(sections.position));
-      return { ...book, chapters };
+      const chapters = rows.map(({ isFreePreview, ...s }) => ({
+        ...s,
+        locked: paid && !owned && !isFreePreview,
+      }));
+      return {
+        ...book,
+        priceCents: paid ? book.priceCents : null,
+        currency: paid ? book.currency : null,
+        owned,
+        chapters,
+      };
     },
   });
 
@@ -120,9 +155,9 @@ export function registerPublic(
     summary: "Read a published chapter",
     tag: "Reading Room",
     params: z.object({ slug: z.string().min(1).max(80), chapterId: z.uuid() }),
-    handler: async ({ params }) => {
+    handler: async ({ c, params }) => {
       const [book] = await db
-        .select({ id: books.id })
+        .select({ id: books.id, price: books.priceCents, currency: books.currency })
         .from(books)
         .where(and(isLiveBook, eq(books.slug, params.slug)));
       if (!book) throw new HttpError(404, "Chapter not found");
@@ -135,6 +170,7 @@ export function registerPublic(
           content: sections.content,
           contentText: sections.contentText,
           wordCount: sections.wordCount,
+          isFreePreview: sections.isFreePreview,
         })
         .from(sections)
         .where(
@@ -147,8 +183,19 @@ export function registerPublic(
         .orderBy(asc(sections.position));
       const index = list.findIndex((s) => s.id === params.chapterId);
       if (index === -1) throw new HttpError(404, "Chapter not found");
+      const { isFreePreview, ...chapter } = list[index]!;
+      if (
+        priced(book.price) &&
+        !isFreePreview &&
+        !(await ownsBook(db, await sessionUser(auth, c), book.id))
+      )
+        throw new HttpError(402, "This chapter is part of the full book.", {
+          bookId: book.id,
+          priceCents: book.price,
+          currency: book.currency ?? "UGX",
+        });
       return {
-        ...list[index],
+        ...chapter,
         previousId: list[index - 1]?.id ?? null,
         nextId: list[index + 1]?.id ?? null,
       };

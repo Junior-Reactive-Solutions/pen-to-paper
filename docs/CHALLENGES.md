@@ -29,3 +29,21 @@ Format: **Problem** · Context · Solutions tried · Solution chosen · Status.
 - **Symptom:** the chapter page hung on "Opening the page…"; console showed "Outdated Optimize Dep" and "Cannot read properties of null (reading 'useRef')".
 - **Cause:** installing new dependencies while the dev server ran made Vite re-optimise mid-session, leaving the browser with a stale React.
 - **Fix:** restart the web dev server after adding dependencies. No code change needed.
+
+### C-005 · A file lost while moving it between packages (2026-12-18)
+
+- **Problem:** moving the Uganda phone helpers from the API to the shared package with `git mv` failed (the file was new and untracked), and the next step overwrote it with a one-line re-export.
+- **Chosen:** rewrote the helpers in `packages/shared` from the tests, which had been moved first and all pass. Lesson: copy, test, then delete; never overwrite before the copy is confirmed.
+- **Status:** resolved.
+
+### C-006 · The Vercel connector could not read the team's projects (2026-12-18)
+
+- **Problem:** the connector listed no projects and refused the team's project with 403 (its team scope needs authorising again).
+- **Chosen:** checked the deployment from outside instead: every route redirects to Vercel's sign-in (Vercel Authentication is on), and the GitHub status for the commit is green.
+- **Status:** open until the author re-authorises the connector or switches off Vercel Authentication.
+
+### C-007 · The start-up script grew past its budget (2026-12-18)
+
+- **Problem:** the new sign-in, writer's desk and progress pages were imported eagerly, and the entry script reached 219.7 KB of its 190 KB budget.
+- **Chosen:** load those pages on demand like the rest; the entry went back to 181.7 KB.
+- **Status:** resolved.

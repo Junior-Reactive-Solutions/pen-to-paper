@@ -8,7 +8,7 @@ The full brief is in `docs/MASTER_PROMPT.md`. Read it before any feature work.
 
 ## Current phase
 
-**Phase 1 — Design system and Motion Lab** (1a, 1b and 1c built; awaiting the author's review). **Phase 2 API built**; **Phase 3 to 6 built** (editor, library, book workspace, notes, preview, Creative Box, Trash); see PROJECT_LOG. See `docs/PROJECT_LOG.md` for where the last session stopped.
+**Phase 7 — Readers and billing** in progress: reader accounts, front page, sample library and the billing core are built; the live payment aggregator waits for the author's choice. Phases 0 to 6 are built. See `docs/PROJECT_LOG.md` for where the last session stopped.
 
 ## Local ports (78xx series, so other projects are never disturbed)
 

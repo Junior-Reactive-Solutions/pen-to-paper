@@ -18,6 +18,9 @@ const bookFields = {
   visibility: z.enum(VISIBILITIES),
   shelfPosition: z.number().int().min(0),
   slug: text(80).min(1),
+  /** In the currency's smallest unit. Uganda shillings have none, so UGX 2,000 is 2000. Null is free. */
+  priceCents: z.number().int().min(500).max(5_000_000).nullable(),
+  currency: z.enum(["UGX"]).nullable(),
 };
 const bookCreate = z.object({ title: bookFields.title }).extend({
   subtitle: bookFields.subtitle.optional(),
@@ -189,6 +192,7 @@ export function registerLibrary(app: OpenAPIHono, db: Database) {
           wordCount: sections.wordCount,
           status: sections.status,
           version: sections.version,
+          isFreePreview: sections.isFreePreview,
           updatedAt: sections.updatedAt,
         })
         .from(sections)

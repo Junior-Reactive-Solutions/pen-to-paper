@@ -38,7 +38,9 @@ function route(map: Record<string, (init?: RequestInit) => Response>) {
   );
   return calls;
 }
-const me = { "GET /studio/me": () => json({ id: "u" }) };
+const me = {
+  "GET /account/me": () => json({ id: "u", email: "a@b.test", name: "A", role: "author" }),
+};
 afterEach(() => vi.unstubAllGlobals());
 
 function app(path: string) {

@@ -185,8 +185,18 @@ describe("AppShell", () => {
     expect(
       within(more).getByRole("switch", { name: "Lamplight (dark theme)" }),
     ).toBeInTheDocument();
-    expect(within(more).getByRole("button", { name: "Search" })).toBeInTheDocument();
     expect(within(more).getByRole("button", { name: "Keyboard shortcuts" })).toBeInTheDocument();
+    expect(within(more).getByRole("link", { name: "Build progress" })).toBeInTheDocument();
+    expect(within(more).getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+    // Search lives in the top bar on a phone, not tucked away in More.
+    expect(within(more).queryByRole("button", { name: "Search" })).not.toBeInTheDocument();
+  });
+
+  it("keeps a visible Search button in the phone's top bar", () => {
+    renderAppAt("/nowhere", 390);
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    const dialog = screen.getByRole("dialog", { name: "Search" });
+    expect(within(dialog).getByRole("combobox")).toBeInTheDocument();
   });
 
   it("returns focus to the dock after closing the shortcuts sheet", async () => {

@@ -37,6 +37,8 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  /** "reader" for everyone who registers; "author" only for the account the seed script creates. */
+  role: text("role").notNull().default("reader"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -251,4 +253,54 @@ export const notes = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [uniqueIndex("notes_book_kind").on(t.bookId, t.kind)],
+);
+
+/**
+ * One mobile money payment attempt. The browser never decides that a payment succeeded: only the
+ * provider's callback or a status check made by the server moves it out of "pending".
+ */
+export const payments = pgTable(
+  "payments",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    bookId: uuid("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    amount: integer("amount").notNull(),
+    currency: text("currency").notNull().default("UGX"),
+    network: text("network").notNull(), // "mtn" | "airtel"
+    /** Only the last digits are kept, enough to recognise it on a receipt. */
+    phoneHint: text("phone_hint").notNull(),
+    provider: text("provider").notNull(),
+    providerRef: text("provider_ref"),
+    status: text("status").notNull().default("pending"), // pending | successful | failed
+    failureReason: text("failure_reason"),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("payments_user_idx").on(t.userId, t.createdAt),
+    uniqueIndex("payments_provider_ref").on(t.provider, t.providerRef),
+  ],
+);
+
+/** What a reader may read. A successful payment grants one; the author can grant one too. */
+export const entitlements = pgTable(
+  "entitlements",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    bookId: uuid("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    paymentId: uuid("payment_id").references(() => payments.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("entitlements_unique").on(t.userId, t.bookId)],
 );

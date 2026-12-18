@@ -9,6 +9,8 @@ import { healthSchema, type DbHealth, type Health } from "@ptp/shared";
 import type { Auth } from "./auth";
 import { swaggerHtml } from "./docs";
 import { registerStudio, type CloudinaryConfig } from "./routes/studio";
+import { registerAccount } from "./routes/account";
+import type { PaymentProvider } from "./billing/provider";
 import { HttpError } from "./routes/common";
 import { registerPublic } from "./routes/public";
 import { registerShare } from "./routes/share";
@@ -32,6 +34,8 @@ export interface AppDeps {
   siteUrl?: string;
   /** Reads the built index.html that share pages are made from. */
   loadIndexHtml?: () => Promise<string>;
+  /** The mobile money aggregator. null keeps payments closed and every chapter free. */
+  payments?: PaymentProvider | null;
 }
 
 async function checkDb(db: Database): Promise<DbHealth> {
@@ -114,6 +118,7 @@ export function createApp({
   deviceSecret = "dev-device-secret",
   siteUrl,
   loadIndexHtml = fileLoader(),
+  payments: provider = null,
 }: AppDeps) {
   const app = new OpenAPIHono().basePath("/api");
 
@@ -162,7 +167,14 @@ export function createApp({
   if (auth) app.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));
   registerStudio(app, { db, auth, cloudinary });
   registerShare(app, { db, siteUrl, loadIndexHtml });
-  registerPublic(app, { db, deviceSecret, secureCookies: environment === "production" });
+  registerAccount(app, { db, auth, provider });
+  registerPublic(app, {
+    db,
+    deviceSecret,
+    secureCookies: environment === "production",
+    auth,
+    billingOn: provider !== null,
+  });
 
   app.doc("/openapi.json", {
     openapi: "3.1.0",
@@ -176,6 +188,10 @@ export function createApp({
       { name: "System", description: "Health and information about the API itself." },
       { name: "Studio", description: "The author's private workspace. Requires sign-in." },
       { name: "Reading Room", description: "Published work, readable by anyone." },
+      {
+        name: "Account",
+        description: "Reader and author accounts, and mobile money payments for paid books.",
+      },
     ],
   });
 

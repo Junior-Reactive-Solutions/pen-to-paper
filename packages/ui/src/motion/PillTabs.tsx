@@ -71,7 +71,7 @@ export function PillTabs({ tabs, value, onChange, ariaLabel }: PillTabsProps) {
               aria-selected={active}
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(t.id)}
-              className={`relative rounded-full px-4 py-1.5 text-small font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+              className={`relative shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-small font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                 active ? "text-paper" : "text-sepia"
               }`}
             >

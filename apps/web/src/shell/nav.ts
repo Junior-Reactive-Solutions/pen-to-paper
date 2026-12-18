@@ -12,5 +12,5 @@ export const SECTIONS: readonly Section[] = [
   { to: "/library", label: "Library", short: "Library", icon: Books },
   { to: "/poems", label: "Poems", short: "Poems", icon: Feather },
   { to: "/ideas", label: "Creative Box", short: "Ideas", icon: Archive },
-  { to: "/read", label: "Reading Room", short: "Reading", icon: Armchair },
+  { to: "/", label: "Reading Room", short: "Reading", icon: Armchair },
 ];

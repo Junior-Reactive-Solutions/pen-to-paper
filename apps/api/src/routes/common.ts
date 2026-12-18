@@ -7,7 +7,7 @@ export const idParam = z.object({ id: z.uuid() });
 
 export class HttpError extends Error {
   constructor(
-    public status: 400 | 401 | 403 | 404 | 409 | 429 | 503,
+    public status: 400 | 401 | 402 | 403 | 404 | 409 | 429 | 502 | 503,
     message: string,
     public extra: Record<string, unknown> = {},
   ) {
@@ -24,7 +24,7 @@ export interface EndpointDef<P, Q, B> {
   path: string;
   summary: string;
   description?: string;
-  tag: "Studio" | "Reading Room";
+  tag: "Studio" | "Reading Room" | "Account";
   secured?: boolean;
   params?: P;
   query?: Q;

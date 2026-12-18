@@ -2,13 +2,13 @@ import { PillTabs, SkeletonBlock } from "@ptp/ui/motion";
 import { POEM_GENRES, type PoemGenre } from "@ptp/shared";
 import { Icon } from "@ptp/ui/Icon";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Cover } from "../features/Cover";
 import { GENRES } from "../features/poetry/genres";
 import { PoemCanvas } from "../features/poetry/PoemCanvas";
 import { Empty, PageTitle, Problem } from "../features/ui";
 import { usePageMeta } from "../hooks/usePageMeta";
-import { usePublicBooks, usePublicPoems } from "../lib/public";
+import { formatPrice, usePublicBooks, usePublicPoems } from "../lib/public";
 import { LikeButton } from "./LikeButton";
 
 const KINDS = [
@@ -54,7 +54,9 @@ function Shelf() {
             <p className="mt-2 font-heading text-body italic text-ink">{b.title}</p>
             <p className="text-small text-sepia">
               {b.genre ? `${b.genre} · ` : ""}
-              {b.wordCount.toLocaleString()} words
+              {b.priceCents
+                ? formatPrice(b.priceCents, b.currency ?? "UGX")
+                : `${b.wordCount.toLocaleString()} words`}
             </p>
           </Link>
         </li>
@@ -82,7 +84,7 @@ function Verses() {
   const shown = poems.data.filter((p) => genre === "all" || p.genre === genre);
   return (
     <div>
-      <div className="-mx-1 mb-6 overflow-x-auto px-1 pb-1">
+      <div className="no-scrollbar -mx-1 mb-6 overflow-x-auto px-1 pb-1">
         <PillTabs
           ariaLabel="Poem mood"
           tabs={ALL}
@@ -113,14 +115,14 @@ function Verses() {
                     className="aspect-[4/5]"
                   />
                 </Link>
-                <span
-                  className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-medium shadow-card"
-                  style={{ background: g.ribbon, color: g.onRibbon }}
-                >
-                  <Icon icon={g.icon} size="sm" />
-                  {g.label}
-                </span>
-                <div className="mt-1 flex justify-end">
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-caption font-medium"
+                    style={{ background: g.ribbon, color: g.onRibbon }}
+                  >
+                    <Icon icon={g.icon} size="sm" />
+                    {g.label}
+                  </span>
                   <LikeButton type="poem" id={p.id} title={p.title} />
                 </div>
               </li>
@@ -133,8 +135,11 @@ function Verses() {
 }
 
 export function Read() {
-  usePageMeta({ title: "Reading Room | Pen to Paper" });
-  const [kind, setKind] = useState<(typeof KINDS)[number]["id"]>("novels");
+  usePageMeta({ title: "Browse | Pen to Paper" });
+  const [params, setParams] = useSearchParams();
+  const kind: (typeof KINDS)[number]["id"] = params.get("show") === "poems" ? "poems" : "novels";
+  const setKind = (k: string) =>
+    setParams(k === "poems" ? { show: "poems" } : {}, { replace: true });
   return (
     <section>
       <PageTitle>Reading Room</PageTitle>
@@ -142,12 +147,7 @@ export function Read() {
         Novels and poems, read here as they are finished.
       </p>
       <div className="mb-6">
-        <PillTabs
-          ariaLabel="What to read"
-          tabs={KINDS}
-          value={kind}
-          onChange={(v) => setKind(v as typeof kind)}
-        />
+        <PillTabs ariaLabel="What to read" tabs={KINDS} value={kind} onChange={(v) => setKind(v)} />
       </div>
       {kind === "novels" ? <Shelf /> : <Verses />}
     </section>

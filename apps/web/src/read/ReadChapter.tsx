@@ -9,6 +9,7 @@ import { usePageMeta } from "../hooks/usePageMeta";
 import { ApiError } from "../lib/http";
 import { usePublicBook, usePublicChapter } from "../lib/public";
 import { chapterName } from "./ReadBook";
+import { Paywall } from "./Paywall";
 import {
   loadPrefs,
   readProgress,
@@ -73,6 +74,33 @@ export function ReadChapter() {
       </p>
     );
   if (chapter.isError || !chapter.data) {
+    const body = chapter.error instanceof ApiError ? chapter.error.body : null;
+    if (chapter.error instanceof ApiError && chapter.error.status === 402 && book.data) {
+      const price = body as { priceCents?: number; currency?: string } | null;
+      const row = book.data.chapters.find((c) => c.id === chapterId);
+      return (
+        <div className="mx-auto max-w-2xl">
+          <p className="text-small text-sepia">
+            <Link
+              to={`/read/n/${slug}`}
+              className="underline decoration-sepia-line underline-offset-4"
+            >
+              {book.data.title}
+            </Link>
+            {row ? ` · ${chapterName(row)}` : ""}
+          </p>
+          <h1 className="mt-1 mb-6 font-heading text-title font-semibold italic text-ink">
+            {row?.title || "The next chapter"}
+          </h1>
+          <Paywall
+            bookId={book.data.id}
+            title={book.data.title}
+            priceCents={price?.priceCents ?? book.data.priceCents ?? 0}
+            currency={price?.currency ?? book.data.currency ?? "UGX"}
+          />
+        </div>
+      );
+    }
     const missing = chapter.error instanceof ApiError && chapter.error.status === 404;
     return missing ? (
       <Empty title="This chapter is not available">

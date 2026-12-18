@@ -5,6 +5,8 @@ export interface CoverStyle {
   cloth?: "ink" | "sepia" | "vandyke" | "wash";
   ornament?: "none" | "rule" | "frame" | "nib";
   url?: string;
+  /** Print the title over the photograph, as a jacket would. */
+  titled?: boolean;
 }
 
 export interface Book {
@@ -22,6 +24,9 @@ export interface Book {
   wordCount: number;
   chapterCount?: number;
   updatedAt: string;
+  /** Whole shillings for UGX. Null means free. */
+  priceCents?: number | null;
+  currency?: string | null;
 }
 
 export interface SectionSummary {
@@ -34,6 +39,7 @@ export interface SectionSummary {
   wordCount: number;
   status: SectionStatus;
   version: number;
+  isFreePreview?: boolean;
 }
 
 export interface BookDetail extends Book {

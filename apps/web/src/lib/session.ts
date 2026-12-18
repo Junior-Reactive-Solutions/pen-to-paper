@@ -1,36 +1,61 @@
+import { useQuery } from "@tanstack/react-query";
+
 /** Sign-in calls. The session lives in an httpOnly cookie the browser sends by itself. */
-export interface Author {
+export interface Account {
   id: string;
   email: string;
   name: string;
+  /** Readers register themselves; the author's account is made by the seed script. */
+  role: "reader" | "author";
 }
+/** Kept for the studio pages, which only ever see the author. */
+export type Author = Account;
 
-export async function fetchMe(signal?: AbortSignal): Promise<Author | null> {
-  const res = await fetch("/api/studio/me", { signal });
+export async function fetchMe(signal?: AbortSignal): Promise<Account | null> {
+  const res = await fetch("/api/account/me", { signal });
   if (res.status === 401 || res.status === 503) return null;
   if (!res.ok) throw new Error("Could not check the session.");
-  return (await res.json()) as Author;
+  return (await res.json()) as Account;
 }
 
-export type SignInResult = { ok: true } | { ok: false; message: string };
+/** The signed-in account, shared by every page under one cache key. */
+export const useAccount = () =>
+  useQuery({ queryKey: ["me"], queryFn: ({ signal }) => fetchMe(signal), staleTime: 60_000 });
 
-export async function signIn(email: string, password: string): Promise<SignInResult> {
+export type AuthResult = { ok: true } | { ok: false; message: string };
+
+async function post(path: string, body: unknown, fallback: string): Promise<AuthResult> {
   try {
-    const res = await fetch("/api/auth/sign-in/email", {
+    const res = await fetch(path, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(body),
     });
     if (res.ok) return { ok: true };
     if (res.status === 503)
-      return { ok: false, message: "Sign-in is not set up on this server yet." };
+      return { ok: false, message: "Accounts are not set up on this server yet." };
     if (res.status === 429)
       return { ok: false, message: "Too many tries. Wait a minute, then try again." };
-    return { ok: false, message: "That email and password do not match." };
+    const data = (await res.json().catch(() => null)) as { code?: string; message?: string } | null;
+    if (data?.code === "USER_ALREADY_EXISTS" || data?.code?.includes("ALREADY_EXISTS"))
+      return { ok: false, message: "An account with that email already exists. Try signing in." };
+    if (data?.code === "PASSWORD_TOO_SHORT")
+      return { ok: false, message: "Use at least 10 characters for the password." };
+    return { ok: false, message: fallback };
   } catch {
-    return { ok: false, message: "The studio could not be reached. Check your connection." };
+    return { ok: false, message: "Pen to Paper could not be reached. Check your connection." };
   }
 }
+
+export const signIn = (email: string, password: string) =>
+  post("/api/auth/sign-in/email", { email, password }, "That email and password do not match.");
+
+export const signUp = (name: string, email: string, password: string) =>
+  post(
+    "/api/auth/sign-up/email",
+    { name, email, password },
+    "That account could not be made. Check the details and try again.",
+  );
 
 export async function signOut(): Promise<void> {
   await fetch("/api/auth/sign-out", {

@@ -31,6 +31,9 @@ export function registerStudio(
     if (!auth) throw new HttpError(503, "Sign-in is not set up on this server yet.");
     const session = await auth.api.getSession({ headers: c.req.raw.headers });
     if (!session) throw new HttpError(401, "Please sign in.");
+    // Readers have accounts too, but the studio is the author's alone.
+    if ((session.user as { role?: string }).role !== "author")
+      throw new HttpError(403, "The studio is for the author's account.");
     c.set("authorId" as never, session.user.id as never);
     c.set("authorEmail" as never, session.user.email as never);
     c.set("authorName" as never, session.user.name as never);

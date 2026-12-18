@@ -4,7 +4,9 @@ This guide is for you, the writer. It needs no technical knowledge. Screenshots 
 
 ## Signing in
 
-Open the site and choose the pencil icon, or go to `/sign-in`. Use the email and password you were given. Only you can sign in; readers never see the studio.
+Go to `/sign-in`, or choose _Open the studio_ at the foot of the front page. Use the email and password you were given. You land on your writer's desk at `/studio`.
+
+Readers can make their own free accounts from _Register_. A reader account keeps their place and holds the books they buy, but it can never open the studio: only your account is the author's.
 
 ## Your words are safe
 
@@ -39,7 +41,18 @@ Nothing is public until you say so.
 - **A book**: open it, choose the **Publish** tab. First publish the chapters you want readers to open, then _hold_ the _Publish book_ button until it fills. Hold the same button, now _Take down_, to withdraw it.
 - **A poem**: in the poem editor, hold _Publish_.
 
-Readers find published work in the **Reading Room** (the Reading Room link). They can switch the page between Paper, Sepia and Night, make the text larger, and give a heart (one per device).
+Readers find published work on the front page and in **Browse**. They can switch the page between Paper, Sepia and Night, make the text larger, and give a heart (one per device).
+
+## Selling a book
+
+- On the **Publish** tab, set a **Price** in Uganda shillings (between UGX 500 and UGX 5,000,000), or choose _Make it free_.
+- Tick **Free** beside each chapter readers may try before paying. A good rule is the first one or two.
+- A reader pays once with MTN MoMo or Airtel Money and confirms on their own phone with their PIN. The book then opens for them on any device they sign in on.
+- Payments are switched off until a payment company is connected. Until then every book reads free.
+
+## Sample books
+
+The site can show six example novels and eight example poems so the Reading Room is never empty. They are tagged _example_. Delete them one by one from the studio, or all at once with `pnpm --filter @ptp/api seed:demo --remove`.
 
 ## Search and shortcuts
 

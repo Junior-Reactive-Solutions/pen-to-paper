@@ -2,6 +2,31 @@ import { randomBytes } from "node:crypto";
 import type { Database } from "@ptp/db";
 import type { AppDeps } from "./app";
 import { createAuth } from "./auth";
+import type { PaymentProvider } from "./billing/provider";
+import { SimulatedProvider } from "./billing/simulated";
+
+/**
+ * Payments stay closed unless BILLING_ENABLED is "true". BILLING_PROVIDER names the aggregator;
+ * "simulated" moves no money and is refused in production.
+ */
+export function paymentsFromEnv(
+  env: NodeJS.ProcessEnv,
+  production: boolean,
+): PaymentProvider | null {
+  if (env.BILLING_ENABLED !== "true") return null;
+  const name = env.BILLING_PROVIDER ?? "simulated";
+  if (name === "simulated") {
+    if (production) {
+      console.error(
+        "BILLING_PROVIDER=simulated is not allowed in production; payments stay closed.",
+      );
+      return null;
+    }
+    return new SimulatedProvider(Number(env.BILLING_SIMULATED_DELAY_MS ?? 4000));
+  }
+  console.error(`No adapter for BILLING_PROVIDER=${name} yet; payments stay closed.`);
+  return null;
+}
 
 /**
  * Builds the auth, upload and device settings from environment variables.
@@ -11,7 +36,7 @@ export function settingsFromEnv(
   db: Database,
   env: NodeJS.ProcessEnv,
   { production, webOrigin }: { production: boolean; webOrigin?: string },
-): Pick<AppDeps, "auth" | "cloudinary" | "deviceSecret" | "siteUrl"> {
+): Pick<AppDeps, "auth" | "cloudinary" | "deviceSecret" | "siteUrl" | "payments"> {
   let secret = env.BETTER_AUTH_SECRET;
   if (!secret && !production) {
     // Local convenience only: sessions last until the server restarts.
@@ -32,6 +57,7 @@ export function settingsFromEnv(
       : null,
     cloudinary: cloudName && apiKey && apiSecret ? { cloudName, apiKey, apiSecret } : null,
     siteUrl: env.SITE_URL,
+    payments: paymentsFromEnv(env, production),
     deviceSecret: env.DEVICE_SECRET ?? secret ?? "dev-device-secret",
   };
 }

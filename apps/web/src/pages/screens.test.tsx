@@ -20,7 +20,9 @@ function api(routes: Record<string, Handler>) {
   vi.stubGlobal("fetch", fn);
   return calls;
 }
-const signedIn = { "GET /studio/me": () => ({ id: "u1", email: "a@b.test" }) };
+const signedIn = {
+  "GET /account/me": () => ({ id: "u1", email: "a@b.test", name: "A", role: "author" }),
+};
 const book = (over = {}) => ({
   id: "b1",
   title: "The Salt Road",
@@ -74,9 +76,31 @@ describe("moved", () => {
 
 describe("studio guard", () => {
   it("sends a signed-out visitor to the sign-in page", async () => {
-    api({ "GET /studio/me": () => new Response("{}", { status: 401 }) });
+    api({ "GET /account/me": () => new Response("{}", { status: 401 }) });
     at("/library");
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeInTheDocument();
+  });
+
+  it("keeps a reader's account out of the studio and points back to reading", async () => {
+    api({
+      "GET /account/me": () => ({ id: "r1", email: "r@b.test", name: "R", role: "reader" }),
+    });
+    at("/library");
+    expect(await screen.findByText(/This room is the writer/)).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Studio" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Writer's desk", () => {
+  it("greets the author and offers the last book worked on", async () => {
+    api({ ...signedIn, "GET /studio/books": () => [book()] });
+    at("/studio");
+    expect(await screen.findByText(/Pick up where you left off/)).toBeInTheDocument();
+    expect(screen.getAllByText("The Salt Road").length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: /See how far the build has come/ })).toHaveAttribute(
+      "href",
+      "/studio/progress",
+    );
   });
 });
 

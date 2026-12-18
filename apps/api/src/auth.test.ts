@@ -26,13 +26,43 @@ describe("author sign-in", () => {
     expect(res.headers.getSetCookie()).toHaveLength(0);
   });
 
-  it("refuses public sign-up", async () => {
+  it("lets readers register, but never as the author", async () => {
     const res = await h.app.request("/api/auth/sign-up/email", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: "intruder@example.test", password: PASSWORD, name: "X" }),
+      body: JSON.stringify({
+        email: "climber@example.test",
+        password: PASSWORD,
+        name: "X",
+        role: "author",
+      }),
     });
-    expect(res.status).toBeGreaterThanOrEqual(400);
+    // Better Auth refuses a field the form may not set; either way no author is made.
+    const cookie = res.headers
+      .getSetCookie()
+      .map((c) => c.split(";")[0])
+      .join("; ");
+    if (res.ok) {
+      const me = await h.app.request("/api/account/me", { headers: { cookie } });
+      expect(await me.json()).toMatchObject({ role: "reader" });
+      const studio = await h.app.request("/api/studio/me", { headers: { cookie } });
+      expect(studio.status).toBe(403);
+    } else expect(res.status).toBeGreaterThanOrEqual(400);
+  });
+});
+
+describe("accounts", () => {
+  it("tells a reader and the author apart", async () => {
+    const reader = await h.reader("someone@example.test");
+    expect(await (await reader.call("/account/me")).json()).toMatchObject({ role: "reader" });
+    expect((await reader.call("/studio/books")).status).toBe(403);
+    const author = await h.author();
+    expect(await (await author.call("/account/me")).json()).toMatchObject({ role: "author" });
+    expect((await author.call("/studio/books")).status).toBe(200);
+  });
+
+  it("asks for sign-in on account routes", async () => {
+    expect((await h.anonymous("/account/me")).status).toBe(401);
   });
 });
 

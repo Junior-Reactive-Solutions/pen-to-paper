@@ -43,19 +43,47 @@ export function motesForDistance(
   return { count, carry: count === 2 ? 0 : total - count * 16 };
 }
 
+/**
+ * The touch screen version of the swirl: there is no cursor to follow, so a light tap releases a
+ * small ring of motes that spiral out from under the finger and fade, like ink blooming in water.
+ */
+export function bloomMotes(x: number, y: number, rand: () => number = Math.random): Mote[] {
+  const count = 9;
+  return Array.from({ length: count }, (_, i) => ({
+    x,
+    y,
+    age: 0,
+    life: 0.6 + rand() * 0.25,
+    phase: (i / count) * Math.PI * 2 + rand() * 0.4,
+    spin: 1.6 + rand() * 0.8, // all one way, so the ring turns together
+    reach: 16 + rand() * 8,
+    size: 1.6 + rand() * 1.2,
+    tone: i === 0 && rand() < 0.3 ? 1 : 0,
+  }));
+}
+
+/** A tap is short and still. A scroll or a swipe never blooms. */
+export function isTap(
+  down: { x: number; y: number; t: number },
+  up: { x: number; y: number; t: number },
+) {
+  return Math.hypot(up.x - down.x, up.y - down.y) < 10 && up.t - down.t < 350;
+}
+
 const MAX_MOTES = 36;
 const EDITING = "input, textarea, select, [contenteditable='true'], [contenteditable='']";
 
 /**
  * A faint, short-lived swirl of sepia motes that follows the cursor. Quiet by design: tiny, slow to
  * appear, gone in under a second, at most a few dozen on screen, and silent while writing or
- * typing, on touch screens, and when the reader prefers reduced motion.
+ * typing and when the reader prefers reduced motion. On touch screens it becomes a small bloom
+ * under each light tap instead (see bloomMotes).
  */
 export function CursorSwirl() {
   const reduced = useReducedMotion();
   const coarse = useCoarsePointer();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const enabled = !reduced && !coarse;
+  const enabled = !reduced;
 
   useEffect(() => {
     const el = canvas.current;
@@ -77,8 +105,26 @@ export function CursorSwirl() {
     };
     size();
 
+    let down: { x: number; y: number; t: number } | null = null;
+    function onDown(e: PointerEvent) {
+      if (e.pointerType === "mouse") return;
+      down =
+        e.target instanceof Element && e.target.closest(EDITING)
+          ? null
+          : { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    }
+    function onUp(e: PointerEvent) {
+      if (e.pointerType === "mouse" || !down) return;
+      if (isTap(down, { x: e.clientX, y: e.clientY, t: e.timeStamp })) {
+        for (const m of bloomMotes(e.clientX, e.clientY))
+          if (motes.length < MAX_MOTES) motes.push(m);
+        if (!frame) frame = requestAnimationFrame(tick);
+      }
+      down = null;
+    }
+
     function onMove(e: PointerEvent) {
-      if (e.pointerType === "touch") return;
+      if (e.pointerType === "touch" || coarse) return;
       if (e.target instanceof Element && e.target.closest(EDITING)) {
         last = null; // she is writing: stay out of the way
         return;
@@ -134,16 +180,20 @@ export function CursorSwirl() {
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const leave = () => (last = null);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
     window.addEventListener("resize", size);
     document.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(frame);
       theme.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
       window.removeEventListener("resize", size);
       document.removeEventListener("pointerleave", leave);
     };
-  }, [enabled]);
+  }, [enabled, coarse]);
 
   if (!enabled) return null;
   return (

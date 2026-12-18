@@ -28,11 +28,12 @@ export function StudioProgress() {
           </p>
         </div>
       </motion.header>
-      <div className="grid gap-5 lg:grid-cols-2">
+      {/* How far the build has come leads; the technical checks follow it. */}
+      <RoadmapCard />
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <HealthCard />
         <PortsCard />
         <PaletteCard />
-        <RoadmapCard />
       </div>
     </motion.div>
   );

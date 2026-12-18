@@ -18,7 +18,8 @@ function hash(text: string) {
 
 /** A book never looks unfinished: with no chosen cover, one is made from the title. */
 export function resolveCover(title: string, style: CoverStyle | null | undefined) {
-  if (style?.kind === "image" && style.url) return { kind: "image" as const, url: style.url };
+  if (style?.kind === "image" && style.url)
+    return { kind: "image" as const, url: style.url, titled: style.titled === true };
   const h = hash(title || "untitled");
   return {
     kind: "cloth" as const,
@@ -39,6 +40,42 @@ export function Cover({
   className?: string;
 }) {
   const cover = resolveCover(title, style);
+  if (cover.kind === "image" && cover.titled) {
+    return (
+      <div
+        role="img"
+        aria-label={`Cover of ${title || "Untitled"}`}
+        // A printed jacket looks the same by lamplight, so it always wears the light tokens.
+        data-scope="light"
+        className={`relative aspect-[2/3] w-full overflow-hidden rounded-[4px] bg-ink shadow-card ${className}`}
+      >
+        <img
+          src={cover.url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover"
+        />
+        {/* A dark fall from the top keeps the title readable on any photograph. */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/20 to-ink/50"
+        />
+        <span aria-hidden="true" className="absolute inset-y-0 left-[6%] w-px bg-paper/25" />
+        <span className="absolute inset-x-[9%] top-[9%] text-center text-paper">
+          <span className="block font-heading text-[clamp(0.85rem,9cqw,1.75rem)] font-semibold italic leading-[1.1] [text-wrap:balance]">
+            {title || "Untitled"}
+          </span>
+          <span aria-hidden="true" className="mx-auto mt-[6cqw] block h-px w-1/4 bg-paper/60" />
+          {subtitle && (
+            <span className="mt-[4cqw] block text-[clamp(0.55rem,4.2cqw,0.8rem)] tracking-wide opacity-85">
+              {subtitle}
+            </span>
+          )}
+        </span>
+      </div>
+    );
+  }
   if (cover.kind === "image") {
     return (
       <img

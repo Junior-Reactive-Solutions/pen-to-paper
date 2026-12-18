@@ -293,3 +293,153 @@ describe("old address", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("front page", () => {
+  const novel = (id: string, title: string, genre: string) => ({
+    ...book,
+    id,
+    slug: id,
+    title,
+    genre,
+    chapters: undefined,
+    priceCents: null,
+    currency: null,
+  });
+  const poem = {
+    id: "p1",
+    title: "Lamp",
+    slug: "lamp",
+    genre: "gothic",
+    contentText: "A lamp.",
+    aesthetic: null,
+    publishedAt: "2026-01-01",
+    likes: 0,
+  };
+
+  it("leads with a featured novel, then the shelf and the poems, and invites a visitor to register", async () => {
+    serve({
+      "GET /public/books": () =>
+        json([novel("a", "The Salt Road", "Literary"), novel("b", "Rain Over Kampala", "Romance")]),
+      "GET /public/poems": () => json([poem]),
+      "GET /account/me": () => json({ error: "Sign in" }, 401),
+    });
+    app("/");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "The Salt Road" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Featured novel")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Rain Over Kampala/ }).length).toBeGreaterThan(0);
+    expect(await screen.findByText("Poems for every mood")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Create a reader account" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
+    expect(screen.getByRole("link", { name: "Open the studio" })).toHaveAttribute(
+      "href",
+      "/sign-in?next=/studio",
+    );
+  });
+});
+
+describe("paid books", () => {
+  const priced = {
+    ...book,
+    priceCents: 5000,
+    currency: "UGX",
+    owned: false,
+    chapters: [
+      { ...book.chapters[0]!, locked: false },
+      { ...book.chapters[1]!, locked: true },
+    ],
+  };
+  const reader = { id: "r1", email: "r@b.test", name: "Ama", role: "reader" };
+
+  it("marks locked chapters and shows the price on the book page", async () => {
+    serve({ "GET /public/books/the-salt-road": () => json(priced) });
+    app("/read/n/the-salt-road");
+    expect((await screen.findAllByText(/UGX 5,000/)).length).toBeGreaterThan(0);
+    expect(screen.getByText("Locked")).toBeInTheDocument();
+  });
+
+  it("asks a signed-out visitor to make an account before paying", async () => {
+    serve({
+      "GET /public/books/the-salt-road": () => json(priced),
+      "GET /public/books/the-salt-road/chapters/c2": () =>
+        json({ error: "Locked", bookId: "b1", priceCents: 5000, currency: "UGX" }, 402),
+      "GET /account/me": () => json({ error: "Sign in" }, 401),
+    });
+    app("/read/n/the-salt-road/c2");
+    expect(await screen.findByRole("region", { name: "Unlock this book" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Create an account" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/register?next="),
+    );
+  });
+
+  it("sends a mobile money prompt, waits for the phone and then opens the chapter", async () => {
+    let paid = false;
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        const key = `${init?.method ?? "GET"} ${url.replace("/api", "").split("?")[0]}`;
+        calls.push(key);
+        if (key === "GET /account/me") return json(reader);
+        if (key === "GET /public/books/the-salt-road") return json({ ...priced, owned: paid });
+        if (key === "GET /public/books/the-salt-road/chapters/c2")
+          return paid
+            ? json(chapter("c2", null, "c1"))
+            : json({ error: "Locked", bookId: "b1", priceCents: 5000, currency: "UGX" }, 402);
+        if (key === "POST /billing/checkout") {
+          expect(JSON.parse(String(init!.body))).toEqual({
+            bookId: "b1",
+            phone: "256772123456",
+            network: "mtn",
+          });
+          return json(
+            { id: "pay1", status: "pending", network: "mtn", phoneHint: "•••• 3456" },
+            201,
+          );
+        }
+        if (key === "GET /billing/payments/pay1") {
+          paid = true;
+          return json({ id: "pay1", status: "successful", network: "mtn", phoneHint: "•••• 3456" });
+        }
+        return json({ error: "nope" }, 404);
+      }),
+    );
+    app("/read/n/the-salt-road/c2");
+    fireEvent.change(await screen.findByLabelText("Mobile money number"), {
+      target: { value: "0772 123456" },
+    });
+    // The network is read from the number.
+    expect(screen.getByRole("radio", { name: "MTN MoMo" })).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Pay UGX 5,000" }));
+    expect(await screen.findByText("Check your phone")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Salt" }, { timeout: 6000 }),
+    ).toBeInTheDocument();
+    expect(calls).toContain("POST /billing/checkout");
+  }, 15000);
+
+  it("refuses a number that is not a Uganda mobile number without calling the server", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        const key = `${init?.method ?? "GET"} ${url.replace("/api", "").split("?")[0]}`;
+        calls.push(key);
+        if (key === "GET /account/me") return json(reader);
+        if (key === "GET /public/books/the-salt-road") return json(priced);
+        return json({ error: "Locked", bookId: "b1", priceCents: 5000, currency: "UGX" }, 402);
+      }),
+    );
+    app("/read/n/the-salt-road/c2");
+    fireEvent.change(await screen.findByLabelText("Mobile money number"), {
+      target: { value: "12345" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Pay UGX 5,000" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Uganda mobile number");
+    expect(calls).not.toContain("POST /billing/checkout");
+  });
+});

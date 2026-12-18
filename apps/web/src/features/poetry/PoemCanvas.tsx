@@ -53,7 +53,8 @@ export function PoemCanvas({ title, text, aesthetic, excerpt = false, className 
   const textColour = rgbToCss(report.text);
   const font = FONTS[a.font];
   const all = stanzas(text);
-  const shown = excerpt ? all.slice(0, 2).map((s) => s.slice(0, 4)) : all;
+  // A card shows only the opening lines, so the title is never pushed out of a narrow frame.
+  const shown = excerpt ? all.slice(0, 1).map((s) => s.slice(0, 4)) : all;
   const isImage = a.background.kind === "image" && a.background.url;
   const tint = a.overlay.color === "ink" ? "29 28 33" : "252 245 236";
 
