@@ -27,7 +27,7 @@ describe("flipPlan", () => {
     expect(flipPlan(3, "next", 1)).toEqual({
       to: 4,
       under: [4],
-      leaf: { side: "right", front: 3, back: null },
+      leaf: { front: 3, back: null },
     });
   });
 
@@ -35,7 +35,7 @@ describe("flipPlan", () => {
     expect(flipPlan(3, "prev", 1)).toEqual({
       to: 2,
       under: [3],
-      leaf: { side: "left", front: 2, back: null },
+      leaf: { front: 2, back: null },
     });
   });
 
@@ -43,15 +43,15 @@ describe("flipPlan", () => {
     expect(flipPlan(2, "next", 2)).toEqual({
       to: 4,
       under: [2, 5],
-      leaf: { side: "right", front: 3, back: 4 },
+      leaf: { front: 3, back: 4 },
     });
   });
 
-  it("turns a spread back over the spine", () => {
+  it("turns a spread back by laying the same sheet down again", () => {
     expect(flipPlan(4, "prev", 2)).toEqual({
       to: 2,
       under: [2, 5],
-      leaf: { side: "left", front: 4, back: 3 },
+      leaf: { front: 3, back: 4 },
     });
   });
 });

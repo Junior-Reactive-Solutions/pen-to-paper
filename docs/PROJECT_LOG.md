@@ -193,3 +193,10 @@ Migrations 0001 and 0002 applied to the Neon database (with the author's approva
 
 **Done:** the changes in D-023. **Verified:** component tests (hold, search, crossfade), shell tests, lint, typecheck; phone and laptop checked in the browser (search sheet and dock search, new tab bar).
 **Not verified:** the rubber-band pull and the long-press behaviour on a real phone (simulated only); the live site picks the changes up on deploy.
+
+### 2026-12-18 — Corner peel, and chapter change prototypes
+
+**Done:** the corner peel in the book view (D-024), with dragging; a prototype page of four chapter changes, each played together with the peel (kept local, not in the repository).
+**Where:** `apps/web/src/read/{peel.ts,BookView.tsx,pages.ts}`.
+**Verified:** unit tests for the fold and the drag; browser checks at phone, tablet and laptop widths in Paper, Sepia and Night, with touch events, a mouse drag, keys and reduced motion; frame timing against the previous turn with the processor slowed four times (about the same).
+**Not verified:** a real finger on a real phone. **Next:** the author picks the chapter change.

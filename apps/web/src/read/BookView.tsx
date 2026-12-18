@@ -9,7 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
 import { PillTabs, useReducedMotion } from "@ptp/ui/motion";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, type MotionValue } from "motion/react";
 import {
   useCallback,
   useEffect,
@@ -25,6 +25,7 @@ import { usePageMeta } from "../hooks/usePageMeta";
 import { ApiError } from "../lib/http";
 import { usePublicBook, usePublicChapter, type PublicChapter } from "../lib/public";
 import { chapterName } from "./ReadBook";
+import { clipPath, dragCompletes, dragProgress, foldGradient, peelAt } from "./peel";
 import {
   clampPage,
   flipPlan,
@@ -56,7 +57,10 @@ const THEMES = [
 const GAP = 64;
 /** Wide enough for two pages side by side. */
 const SPREAD_AT = 900;
-const FLIP = { duration: 0.75, ease: [0.645, 0.045, 0.355, 1] as const };
+/** Seconds for a whole page turn; a turn let go part way takes its share of it. */
+const TURN_S = 0.9;
+/** The bare back of a phone's single page. */
+const BLANK = -1;
 /** How long the controls stay up after the reader last touched anything. */
 const CHROME_IDLE_MS = 3500;
 
@@ -93,7 +97,7 @@ function geometry(w: number, h: number): Geometry {
 /**
  * The book view: the chapter laid out as real pages that fill the screen and turn like paper.
  * Swipe or tap the edge of a page on a phone, use the arrow keys on a laptop, and leave with the
- * X or Escape. With reduced motion the pages change without turning.
+ * X or Escape. A finger can also drag the corner and let it fall back. With reduced motion the pages change without turning.
  */
 export function BookView() {
   const { slug = "", chapterId = "" } = useParams();
@@ -112,7 +116,11 @@ export function BookView() {
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [pages, setPages] = useState(1);
   const [page, setPage] = useState(0);
-  const [flip, setFlip] = useState<{ plan: FlipPlan; turn: Turn } | null>(null);
+  const [flip, setFlip] = useState<FlipPlan | null>(null);
+  // How far the sheet has been peeled, 0 to 1. A turn back runs from 1 to 0.
+  const peel = useMotionValue(0);
+  const settling = useRef<{ stop: () => void } | null>(null);
+  useEffect(() => () => settling.current?.stop(), []);
   const placedFor = useRef<string | null>(null);
   const at = useRef(0);
   // The pages are only known once the text has been laid out; until then the place is not saved.
@@ -207,6 +215,23 @@ export function BookView() {
     navigate(exitTo);
   }, [navigate, exitTo]);
 
+  /** Carry the sheet the rest of the way, then either keep the new page or leave the old one. */
+  const settle = useCallback(
+    (plan: FlipPlan, t: Turn, finish: boolean, flick = false) => {
+      const end = (t === "next") === finish ? 1 : 0;
+      const left = Math.abs(end - peel.get());
+      settling.current = animate(peel, end, {
+        duration: Math.max(0.18, TURN_S * left),
+        ease: flick ? "easeOut" : "easeInOut",
+        onComplete: () => {
+          if (finish) goTo(plan.to);
+          setFlip(null);
+        },
+      });
+    },
+    [peel, goTo],
+  );
+
   const turn = useCallback(
     (t: Turn) => {
       if (flip || !chapter.data) return;
@@ -222,9 +247,13 @@ export function BookView() {
       }
       const plan = flipPlan(page, t, g.perView);
       if (reduced) goTo(plan.to);
-      else setFlip({ plan, turn: t });
+      else {
+        peel.set(t === "next" ? 0 : 1);
+        setFlip(plan);
+        settle(plan, t, true);
+      }
     },
-    [flip, chapter.data, page, g.perView, pages, slug, navigate, reduced, goTo],
+    [flip, chapter.data, page, g.perView, pages, slug, navigate, reduced, goTo, peel, settle],
   );
 
   useEffect(() => {
@@ -246,17 +275,54 @@ export function BookView() {
     return () => window.removeEventListener("keydown", onKey);
   }, [turn, exit, settings, pages, goTo]);
 
-  // A finger swipes or taps; a mouse clicks the edges. Dragging with a mouse is left for selecting.
+  // A finger (or a mouse) drags the page and it follows; a short swipe or a tap near the edge turns
+  // it. At the ends of a chapter there is no sheet to drag, so the swipe alone changes chapter.
   const down = useRef<{ x: number; y: number; type: string } | null>(null);
+  const drag = useRef<{ plan: FlipPlan; turn: Turn; x: number; t: number; v: number } | null>(null);
   const onPointerDown = (e: ReactPointerEvent) => {
+    if (drag.current) return;
     down.current = { x: e.clientX, y: e.clientY, type: e.pointerType };
+  };
+  const onPointerMove = (e: ReactPointerEvent) => {
+    const from = down.current;
+    if (!from || reduced || !c) return;
+    const dx = e.clientX - from.x;
+    const held = drag.current;
+    if (held) {
+      held.v = (e.clientX - held.x) / Math.max(1, e.timeStamp - held.t);
+      held.x = e.clientX;
+      held.t = e.timeStamp;
+      const done = dragProgress(dx, held.turn, g.pageW, g.perView);
+      peel.set(held.turn === "next" ? done : 1 - done);
+      return;
+    }
+    if (flip || Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - from.y) * 1.5) return;
+    const t: Turn = dx < 0 ? "next" : "prev";
+    if (t === "next" ? page + g.perView >= pages : page === 0) return;
+    const plan = flipPlan(page, t, g.perView);
+    drag.current = { plan, turn: t, x: e.clientX, t: e.timeStamp, v: 0 };
+    peel.set(t === "next" ? 0 : 1);
+    setFlip(plan);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onPointerCancel = () => {
+    const held = drag.current;
+    drag.current = null;
+    down.current = null;
+    if (held) settle(held.plan, held.turn, false, true);
   };
   const onPointerUp = (e: ReactPointerEvent) => {
     const d = down.current;
+    const held = drag.current;
     down.current = null;
+    drag.current = null;
     if (!d) return;
     const dx = e.clientX - d.x;
     const dy = e.clientY - d.y;
+    if (held) {
+      const done = dragProgress(dx, held.turn, g.pageW, g.perView);
+      return settle(held.plan, held.turn, dragCompletes(done, dx, held.turn, held.v), true);
+    }
     const swipe = d.type === "mouse" ? null : swipeDirection(dx, dy);
     if (swipe) return turn(swipe);
     if (Math.hypot(dx, dy) > 10) return;
@@ -328,7 +394,7 @@ export function BookView() {
     const face = (i: number) => (
       <PageFace i={i} pages={pages} g={g} paper={paper} flow={flow} endNote={endNote} />
     );
-    const shown = flip ? flip.plan.under : g.perView === 2 ? [page, page + 1] : [page];
+    const shown = flip ? flip.under : g.perView === 2 ? [page, page + 1] : [page];
     body = (
       <>
         {/* An unseen copy of the text, laid out in columns, tells us how many pages there are. */}
@@ -344,30 +410,21 @@ export function BookView() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
           className="relative flex"
-          style={{ width: g.pageW * g.perView, height: g.pageH, perspective: g.pageW * 3.2 }}
+          style={{ width: g.pageW * g.perView, height: g.pageH }}
         >
           {shown.map((i, n) => (
             <div key={`${n}-${i}`} className="relative" style={{ width: g.pageW, height: g.pageH }}>
               {face(i)}
             </div>
           ))}
-          {g.perView === 2 && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-1/2 w-16 -translate-x-1/2 bg-[linear-gradient(90deg,transparent,rgb(var(--shadow-tint)/0.12)_50%,transparent)]"
-            />
-          )}
           {flip && (
-            <Leaf
-              key={`${flip.plan.leaf.front}-${flip.turn}`}
-              plan={flip.plan}
-              turn={flip.turn}
+            <PeelingPage
+              key={flip.leaf.front}
+              leaf={flip.leaf}
+              progress={peel}
               g={g}
               face={face}
-              onDone={() => {
-                goTo(flip.plan.to);
-                setFlip(null);
-              }}
+              night={prefs.theme === "night"}
             />
           )}
         </motion.div>
@@ -398,7 +455,9 @@ export function BookView() {
         ref={stage}
         aria-label="Book view"
         onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
         className="absolute inset-0 grid touch-pinch-zoom select-none place-items-center"
       >
         {body}
@@ -591,68 +650,119 @@ function PageFace({
         </>
       )}
       {i === pages && endNote}
+      {/* The shade where the page meets the spine, on the paper so that it turns with it. */}
+      {g.perView === 2 && (
+        <div
+          className={`pointer-events-none absolute inset-y-0 w-8 from-[rgb(var(--shadow-tint)/0.12)] to-transparent ${
+            i % 2 === 0 ? "right-0 bg-linear-to-l" : "left-0 bg-linear-to-r"
+          }`}
+        />
+      )}
     </div>
   );
 }
 
 /**
- * The turning leaf. Forward, it lifts from the right and falls to the left about the spine; back,
- * it does the opposite. Its two faces are the pages on either side of the paper, with a soft
- * shadow that deepens as it stands upright.
+ * The sheet being turned: its front, cut away along the fold, and the flap folded over it showing
+ * the page on the back. It is drawn straight to the DOM on every frame, as re-rendering whole
+ * chapters of text would not keep up with a finger.
  */
-function Leaf({
-  plan,
-  turn,
+function PeelingPage({
+  leaf,
+  progress,
   g,
   face,
-  onDone,
+  night,
 }: {
-  plan: FlipPlan;
-  turn: Turn;
+  leaf: FlipPlan["leaf"];
+  progress: MotionValue<number>;
   g: Geometry;
   face: (i: number) => ReactNode;
-  onDone: () => void;
+  night: boolean;
 }) {
-  const single = g.perView === 1;
-  const onRight = plan.leaf.side === "right";
-  // On one page the spine is always on the left; on a spread it is in the middle.
-  const origin = single || onRight ? "left center" : "right center";
-  const from = single && turn === "prev" ? -180 : 0;
-  const to = single ? (turn === "next" ? -180 : 0) : onRight ? -180 : 180;
+  const front = useRef<HTMLDivElement>(null);
+  const flap = useRef<HTMLDivElement>(null);
+  const near = useRef<HTMLDivElement>(null);
+  const shadow = useRef<HTMLDivElement>(null);
+  const bend = useRef<HTMLDivElement>(null);
+  const cast = useRef<HTMLDivElement>(null);
+  const { pageW: w, pageH: h } = g;
+
+  useLayoutEffect(() => {
+    // Shadows barely show on dark paper, so night deepens them.
+    const shade = (a: number) =>
+      `rgb(var(--shadow-tint) / ${Math.min(1, a * (night ? 1.9 : 1)).toFixed(3)})`;
+    const draw = (p: number) => {
+      if (
+        !front.current ||
+        !flap.current ||
+        !near.current ||
+        !shadow.current ||
+        !bend.current ||
+        !cast.current
+      )
+        return;
+      const now = peelAt(p, w, h);
+      const { at, towards } = now.fold;
+      const k = now.lift;
+      const reach = w * 0.3;
+      front.current.style.clipPath = clipPath(now.front);
+      near.current.style.clipPath = clipPath(now.near);
+      flap.current.style.transform = `matrix(${now.matrix.map((n) => n.toFixed(5)).join(",")})`;
+      shadow.current.style.opacity = k.toFixed(3);
+      bend.current.style.background = foldGradient(
+        [w - at[0], at[1]],
+        [-towards[0], towards[1]],
+        w,
+        h,
+        [
+          [shade(0.3 * k), 0],
+          [shade(0.02 * k), reach * 0.35],
+          [shade(0.12 * k), reach * 0.7],
+          ["transparent", reach * 1.6],
+        ],
+      );
+      cast.current.style.background = foldGradient(at, towards, w, h, [
+        ["transparent", 0],
+        [shade(0.45 * k), 0],
+        ["transparent", reach],
+      ]);
+    };
+    draw(progress.get());
+    return progress.on("change", draw);
+  }, [progress, w, h, night]);
+
   return (
-    <motion.div
-      className="absolute top-0"
-      style={{
-        left: single || onRight ? (single ? 0 : g.pageW) : 0,
-        width: g.pageW,
-        height: g.pageH,
-        transformOrigin: origin,
-        transformStyle: "preserve-3d",
-      }}
-      initial={{ rotateY: from }}
-      animate={{ rotateY: to }}
-      transition={FLIP}
-      onAnimationComplete={onDone}
+    <div
+      aria-hidden="true"
+      data-testid="peeling-page"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      <div className="absolute inset-0" style={{ backfaceVisibility: "hidden" }}>
-        {face(plan.leaf.front)}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgb(var(--shadow-tint)/0.25),transparent_60%)]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0.9, 0] }}
-          transition={FLIP}
-        />
-      </div>
-      {plan.leaf.back !== null && (
-        <div
-          className="absolute inset-0"
-          style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
-        >
-          {face(plan.leaf.back)}
+      <div
+        className="absolute top-0"
+        style={{ left: g.perView === 2 ? w : 0, width: w, height: h }}
+      >
+        <div ref={cast} className="absolute inset-0" />
+        <div ref={front} className="absolute inset-0">
+          {face(leaf.front)}
         </div>
-      )}
-    </motion.div>
+        {/* Cut at the fold. The shadow is drawn once and only moves, which a phone can keep up with. */}
+        <div ref={near} className="absolute inset-0">
+          <div ref={flap} className="absolute inset-0 origin-top-left will-change-transform">
+            <div
+              ref={shadow}
+              className={`absolute inset-0 ${
+                night
+                  ? "shadow-[0_0_16px_rgb(var(--shadow-tint)/0.8)]"
+                  : "shadow-[0_0_16px_rgb(var(--shadow-tint)/0.45)]"
+              }`}
+            />
+            {face(leaf.back ?? BLANK)}
+            <div ref={bend} className="absolute inset-0" />
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

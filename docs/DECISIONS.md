@@ -180,3 +180,11 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **Search panel** scrolls inside a height limit, is wide and centred above the dock on laptops, sits in the page flow inside the phone sheet, shows a searching skeleton at once, and can be narrowed to Novels, Chapters or Poems with chips.
 - **Design rules applied:** (1) pulse on confirm; (2) the search field grows out of its own button; (3) icons crossfade with a blur (tab bar, sidebar toggle); (4) the phone sheet is pulled from its handle with rubber-band resistance past the top; (5) masks reveal the search panel and the desk greeting; (6) the page behind a sheet or search dims and blurs first, then the panel arrives; (7) Fitts: full-width 56 px tabs, 44 px rows and buttons; (8) Hicks: four sections and More, and result chips instead of one long list; (9) Doherty: feedback inside 100 ms, a searching state before 400 ms, search waits 150 ms instead of 250.
 - **Phone tab bar** is icon only: a soft pill glides behind the current tab, whose icon sits in a dark tile (drawn from the reference image). Each tab keeps its full name for screen readers and as a tooltip.
+
+### D-024 · Corner peel for page turns — accepted (2026-12-18)
+
+- **The author chose the corner peel** from four animated prototypes (soft curl, corner peel, slide away, ink soak). It replaces the stiff 3D leaf of D-021.
+- **One sheet, one number.** The fold is worked out in `read/peel.ts` from how far the turn has gone (0 to 1). A turn back is the same turn in reverse, and a finger or mouse can drive it: the page follows the drag, finishes past a third of the way or on a flick, and otherwise falls back.
+- **Drawn straight to the DOM**, not through React, because a chapter of text is too much to re-render on each frame. The flap's shadow is a fixed one cut off at the fold; a live drop-shadow filter cost too many frames.
+- With reduced motion the page still simply changes.
+- **Chapter changes: still open.** The author leans towards slide away. Until they choose, the short fade stays.

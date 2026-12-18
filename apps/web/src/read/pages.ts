@@ -24,30 +24,20 @@ export interface FlipPlan {
   to: number;
   /** Pages lying still beneath the turning leaf, left to right. */
   under: number[];
-  /** The turning leaf: which half it sits on and the pages on its two faces. */
-  leaf: { side: "left" | "right"; front: number; back: number | null };
+  /** The turning leaf: the page on its front and, on a spread, the one on its back. */
+  leaf: { front: number; back: number | null };
 }
 
 /**
- * What a turn shows. Forward, the right-hand leaf lifts from the right and falls to the left;
- * back, the left-hand leaf lifts from the left and falls to the right, as in a real book.
+ * What a turn shows. Forward, the right-hand leaf is peeled over to the left. Turning back is the
+ * forward turn out of the earlier view, run in reverse, so both lift the very same sheet.
  */
 export function flipPlan(from: number, turn: Turn, perView: 1 | 2): FlipPlan {
-  if (perView === 1)
-    return turn === "next"
-      ? { to: from + 1, under: [from + 1], leaf: { side: "right", front: from, back: null } }
-      : { to: from - 1, under: [from], leaf: { side: "left", front: from - 1, back: null } };
-  return turn === "next"
-    ? {
-        to: from + 2,
-        under: [from, from + 3],
-        leaf: { side: "right", front: from + 1, back: from + 2 },
-      }
-    : {
-        to: from - 2,
-        under: [from - 2, from + 1],
-        leaf: { side: "left", front: from, back: from - 1 },
-      };
+  const to = turn === "next" ? from + perView : from - perView;
+  const first = Math.min(from, to);
+  return perView === 1
+    ? { to, under: [first + 1], leaf: { front: first, back: null } }
+    : { to, under: [first, first + 3], leaf: { front: first + 1, back: first + 2 } };
 }
 
 /** A sideways swipe of at least 48 px that is more across than down turns the page. */
