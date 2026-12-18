@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -65,7 +65,13 @@ function app(path: string) {
   );
 }
 const view = () => screen.findByRole("main", { name: "Book view" });
-const heading = (name: string) => screen.findByRole("heading", { level: 1, name });
+// Long enough for a title card to come and go.
+const heading = (name: string) =>
+  screen.findByRole("heading", { level: 1, name }, { timeout: 4000 });
+const cardGone = () =>
+  waitFor(() => expect(screen.queryByTestId("title-card")).not.toBeInTheDocument(), {
+    timeout: 4000,
+  });
 
 beforeEach(() => {
   window.scrollTo = vi.fn() as never;
@@ -88,6 +94,7 @@ describe("book view", () => {
     await heading("Dust");
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(await heading("Salt")).toBeInTheDocument();
+    await cardGone();
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(await heading("Dust")).toBeInTheDocument();
   });
@@ -100,9 +107,36 @@ describe("book view", () => {
     fireEvent.pointerDown(stage, { clientX: 300, clientY: 400, pointerType: "touch" });
     fireEvent.pointerUp(stage, { clientX: 150, clientY: 410, pointerType: "touch" });
     expect(await heading("Salt")).toBeInTheDocument();
+    await cardGone();
     fireEvent.pointerDown(stage, { clientX: 100, clientY: 400, pointerType: "touch" });
     fireEvent.pointerUp(stage, { clientX: 260, clientY: 395, pointerType: "touch" });
     expect(await heading("Dust")).toBeInTheDocument();
+  });
+
+  it("shows a title card between chapters, naming the one that is opening", async () => {
+    serve();
+    app("/read/n/the-salt-road/c1/pages");
+    await heading("Dust");
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    const card = await screen.findByTestId("title-card");
+    expect(card).toHaveTextContent("Chapter 2");
+    expect(card).toHaveTextContent("Salt");
+    await heading("Salt");
+    await cardGone();
+  });
+
+  it("opens a locked chapter's note without a title card", async () => {
+    serve({
+      "/public/books/the-salt-road": () =>
+        json({ ...book, chapters: [book.chapters[0], { ...book.chapters[1], locked: true }] }),
+      "/public/books/the-salt-road/chapters/c2": () =>
+        json({ error: "Locked", bookId: "b1", priceCents: 5000, currency: "UGX" }, 402),
+    });
+    app("/read/n/the-salt-road/c1/pages");
+    await heading("Dust");
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.queryByTestId("title-card")).not.toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "See how to unlock it" })).toBeInTheDocument();
   });
 
   it("does not turn on an up-and-down swipe", async () => {

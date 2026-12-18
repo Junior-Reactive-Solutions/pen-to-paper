@@ -187,4 +187,11 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **One sheet, one number.** The fold is worked out in `read/peel.ts` from how far the turn has gone (0 to 1). A turn back is the same turn in reverse, and a finger or mouse can drive it: the page follows the drag, finishes past a third of the way or on a flick, and otherwise falls back.
 - **Drawn straight to the DOM**, not through React, because a chapter of text is too much to re-render on each frame. The flap's shadow is a fixed one cut off at the fold; a live drop-shadow filter cost too many frames.
 - With reduced motion the page still simply changes.
-- **Chapter changes: still open.** The author leans towards slide away. Until they choose, the short fade stays.
+- **Chapter changes:** decided in D-025.
+
+### D-025 · Title card between chapters — accepted (2026-12-18)
+
+- **The author chose the title card** from four prototypes played together with the corner peel. The pages slide off to show a sepia card naming the chapter; it rests for under a second and slides away in its turn. Turning back plays the same thing in reverse.
+- **The card covers the wait.** The next chapter is fetched as the card arrives, and the card stays until its pages are laid out, so a slow connection shows a longer rest and never a blank page.
+- **It can be cut short** by a second key press, tap or swipe.
+- **No card** for a locked chapter, which opens straight on its unlock note, or with reduced motion.

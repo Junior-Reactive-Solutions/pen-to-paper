@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
 import { PillTabs, useReducedMotion } from "@ptp/ui/motion";
+import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, animate, motion, useMotionValue, type MotionValue } from "motion/react";
 import {
   useCallback,
@@ -23,8 +24,14 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { RichText } from "../features/RichText";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { ApiError } from "../lib/http";
-import { usePublicBook, usePublicChapter, type PublicChapter } from "../lib/public";
+import {
+  publicChapterQuery,
+  usePublicBook,
+  usePublicChapter,
+  type PublicChapter,
+} from "../lib/public";
 import { chapterName } from "./ReadBook";
+import { CARD_AWAY, CARD_REST_MS, CARD_SLIDE_S, TitleCard, type ChapterChange } from "./TitleCard";
 import { clipPath, dragCompletes, dragProgress, foldGradient, peelAt } from "./peel";
 import {
   clampPage,
@@ -97,7 +104,9 @@ function geometry(w: number, h: number): Geometry {
 /**
  * The book view: the chapter laid out as real pages that fill the screen and turn like paper.
  * Swipe or tap the edge of a page on a phone, use the arrow keys on a laptop, and leave with the
- * X or Escape. A finger can also drag the corner and let it fall back. With reduced motion the pages change without turning.
+ * X or Escape. A finger can also drag the corner and let it fall back. Between
+ * chapters the pages slide away to a title card, which rests and then slides away too. With reduced
+ * motion pages and chapters change at once.
  */
 export function BookView() {
   const { slug = "", chapterId = "" } = useParams();
@@ -121,6 +130,11 @@ export function BookView() {
   const peel = useMotionValue(0);
   const settling = useRef<{ stop: () => void } | null>(null);
   useEffect(() => () => settling.current?.stop(), []);
+  const client = useQueryClient();
+  const [change, setChange] = useState<ChapterChange | null>(null);
+  // Where the pages and the title card stand, sideways, while one slides over the other.
+  const pagesX = useMotionValue("0%");
+  const cardX = useMotionValue("0%");
   const placedFor = useRef<string | null>(null);
   const at = useRef(0);
   // The pages are only known once the text has been laid out; until then the place is not saved.
@@ -232,17 +246,73 @@ export function BookView() {
     [peel, goTo],
   );
 
+  const openChapter = useCallback(
+    (t: Turn, id: string) => {
+      const go = () =>
+        navigate(
+          `/read/n/${slug}/${id}/pages`,
+          t === "prev" ? { state: { at: "end" } } : undefined,
+        );
+      const row = book.data?.chapters.find((r) => r.id === id);
+      // A chapter that must be bought opens on a note, not on pages, so it gets no card.
+      if (reduced || !row || row.locked) return go();
+      void client.prefetchQuery(publicChapterQuery(slug, id));
+      setChange({ turn: t, id, name: chapterName(row), title: row.title || null, phase: "in" });
+      const onward = t === "next";
+      pagesX.set("0%");
+      cardX.set(onward ? "0%" : CARD_AWAY);
+      settling.current = animate(onward ? pagesX : cardX, onward ? CARD_AWAY : "0%", {
+        duration: CARD_SLIDE_S,
+        ease: "easeInOut",
+        onComplete: () => {
+          // The new pages wait under the card, or off to the left when turning back.
+          pagesX.set(onward ? "16%" : CARD_AWAY);
+          setChange((was) => was && { ...was, phase: "rest" });
+          go();
+        },
+      });
+    },
+    [navigate, slug, book.data, reduced, client, pagesX, cardX],
+  );
+
+  // The card rests long enough to read, then leaves once the new chapter is laid out beneath it.
+  const phase = change?.phase;
+  useEffect(() => {
+    if (phase !== "rest") return;
+    const timer = setTimeout(
+      () => setChange((was) => was && { ...was, phase: "out" }),
+      CARD_REST_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [phase]);
+  const leaving = change?.phase === "out" && change.id === chapterId ? change.turn : null;
+  const ready = measuredFor === chapterId || chapter.isError;
+  useEffect(() => {
+    if (!leaving || !ready) return;
+    const options = { duration: CARD_SLIDE_S, ease: "easeInOut" as const };
+    const under = animate(pagesX, "0%", { ...options, onComplete: () => setChange(null) });
+    const card = leaving === "next" ? animate(cardX, CARD_AWAY, options) : null;
+    return () => {
+      under.stop();
+      card?.stop();
+    };
+  }, [leaving, ready, pagesX, cardX]);
+
   const turn = useCallback(
     (t: Turn) => {
+      if (change) {
+        // An eager reader can cut the card's rest short.
+        if (change.phase === "rest") setChange({ ...change, phase: "out" });
+        return;
+      }
       if (flip || !chapter.data) return;
       const c = chapter.data;
       if (t === "next" && page + g.perView >= pages) {
-        if (c.nextId) navigate(`/read/n/${slug}/${c.nextId}/pages`);
+        if (c.nextId) openChapter("next", c.nextId);
         return;
       }
       if (t === "prev" && page === 0) {
-        if (c.previousId)
-          navigate(`/read/n/${slug}/${c.previousId}/pages`, { state: { at: "end" } });
+        if (c.previousId) openChapter("prev", c.previousId);
         return;
       }
       const plan = flipPlan(page, t, g.perView);
@@ -253,7 +323,7 @@ export function BookView() {
         settle(plan, t, true);
       }
     },
-    [flip, chapter.data, page, g.perView, pages, slug, navigate, reduced, goTo, peel, settle],
+    [change, openChapter, flip, chapter.data, page, g.perView, pages, reduced, goTo, peel, settle],
   );
 
   useEffect(() => {
@@ -264,7 +334,8 @@ export function BookView() {
       if (next || prev) {
         e.preventDefault();
         turn(next ? "next" : "prev");
-      } else if (e.key === "Home") goTo(0);
+      } else if (change && e.key !== "Escape") return;
+      else if (e.key === "Home") goTo(0);
       else if (e.key === "End") goTo(pages - 1);
       else if (e.key === "Escape") {
         if (settings) setSettings(false);
@@ -273,7 +344,7 @@ export function BookView() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [turn, exit, settings, pages, goTo]);
+  }, [turn, exit, settings, pages, goTo, change]);
 
   // A finger (or a mouse) drags the page and it follows; a short swipe or a tap near the edge turns
   // it. At the ends of a chapter there is no sheet to drag, so the swipe alone changes chapter.
@@ -296,7 +367,8 @@ export function BookView() {
       peel.set(held.turn === "next" ? done : 1 - done);
       return;
     }
-    if (flip || Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - from.y) * 1.5) return;
+    if (flip || change || Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - from.y) * 1.5)
+      return;
     const t: Turn = dx < 0 ? "next" : "prev";
     if (t === "next" ? page + g.perView >= pages : page === 0) return;
     const plan = flipPlan(page, t, g.perView);
@@ -349,7 +421,8 @@ export function BookView() {
 
   let body: ReactNode;
   if (chapter.isPending || book.isPending) {
-    body = <Notice>Opening the book…</Notice>;
+    // Between chapters the title card covers the wait.
+    body = change ? null : <Notice>Opening the book…</Notice>;
   } else if (!c) {
     const status = chapter.error instanceof ApiError ? chapter.error.status : 0;
     body =
@@ -394,6 +467,8 @@ export function BookView() {
     const face = (i: number) => (
       <PageFace i={i} pages={pages} g={g} paper={paper} flow={flow} endNote={endNote} />
     );
+    // Onward, the old pages slide off the card. Back, the earlier pages slide in over it.
+    const pagesOnTop = change && (change.turn === "next") === (change.phase === "in");
     const shown = flip ? flip.under : g.perView === 2 ? [page, page + 1] : [page];
     body = (
       <>
@@ -404,30 +479,40 @@ export function BookView() {
           </div>
         </div>
 
-        <motion.div
-          key={chapterId}
-          initial={reduced ? false : { opacity: 0, x: fromEnd ? -24 : 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-          className="relative flex"
-          style={{ width: g.pageW * g.perView, height: g.pageH }}
+        <div
+          className={`[grid-area:1/1] ${change ? "relative overflow-hidden" : ""} ${pagesOnTop ? "z-[3]" : ""}`}
         >
-          {shown.map((i, n) => (
-            <div key={`${n}-${i}`} className="relative" style={{ width: g.pageW, height: g.pageH }}>
-              {face(i)}
-            </div>
-          ))}
-          {flip && (
-            <PeelingPage
-              key={flip.leaf.front}
-              leaf={flip.leaf}
-              progress={peel}
-              g={g}
-              face={face}
-              night={prefs.theme === "night"}
-            />
-          )}
-        </motion.div>
+          <motion.div style={{ x: pagesX }}>
+            <motion.div
+              key={chapterId}
+              initial={reduced || change ? false : { opacity: 0, x: fromEnd ? -24 : 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="relative flex"
+              style={{ width: g.pageW * g.perView, height: g.pageH }}
+            >
+              {shown.map((i, n) => (
+                <div
+                  key={`${n}-${i}`}
+                  className="relative"
+                  style={{ width: g.pageW, height: g.pageH }}
+                >
+                  {face(i)}
+                </div>
+              ))}
+              {flip && (
+                <PeelingPage
+                  key={flip.leaf.front}
+                  leaf={flip.leaf}
+                  progress={peel}
+                  g={g}
+                  face={face}
+                  night={prefs.theme === "night"}
+                />
+              )}
+            </motion.div>
+          </motion.div>
+        </div>
 
         {/* Plain text for screen readers: the whole chapter, not the clipped pages. */}
         <div className="sr-only">
@@ -461,6 +546,15 @@ export function BookView() {
         className="absolute inset-0 grid touch-pinch-zoom select-none place-items-center"
       >
         {body}
+        {change && !chapter.isError && (
+          <TitleCard
+            change={change}
+            x={cardX}
+            width={g.pageW * g.perView}
+            height={g.pageH}
+            colour={desk}
+          />
+        )}
       </main>
 
       <AnimatePresence>

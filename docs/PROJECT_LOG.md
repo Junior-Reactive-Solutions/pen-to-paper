@@ -200,3 +200,9 @@ Migrations 0001 and 0002 applied to the Neon database (with the author's approva
 **Where:** `apps/web/src/read/{peel.ts,BookView.tsx,pages.ts}`.
 **Verified:** unit tests for the fold and the drag; browser checks at phone, tablet and laptop widths in Paper, Sepia and Night, with touch events, a mouse drag, keys and reduced motion; frame timing against the previous turn with the processor slowed four times (about the same).
 **Not verified:** a real finger on a real phone. **Next:** the author picks the chapter change.
+
+### 2026-12-18 — Title card between chapters
+
+**Done:** the change of chapter in the book view (D-025). **Where:** `apps/web/src/read/{TitleCard.tsx,BookView.tsx}`, `lib/public.ts`.
+**Verified:** component tests (the card names the chapter, leaves, and is skipped for a locked one); in the browser, both directions on laptop in Paper and phone in Night, a chapter delayed 3.5 seconds, cutting the rest short, reduced motion.
+**Not verified:** a real phone.

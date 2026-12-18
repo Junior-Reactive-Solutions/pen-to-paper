@@ -69,12 +69,14 @@ export const usePublicBook = (slug: string) =>
     queryFn: () => api<PublicBookDetail>(`/public/books/${slug}`),
     retry: false,
   });
+/** Shared by the reading pages and by the book view, which fetches the next chapter early. */
+export const publicChapterQuery = (slug: string, id: string) => ({
+  queryKey: ["public", "chapter", slug, id],
+  queryFn: () => api<PublicChapter>(`/public/books/${slug}/chapters/${id}`),
+  retry: false,
+});
 export const usePublicChapter = (slug: string, id: string) =>
-  useQuery({
-    queryKey: ["public", "chapter", slug, id],
-    queryFn: () => api<PublicChapter>(`/public/books/${slug}/chapters/${id}`),
-    retry: false,
-  });
+  useQuery(publicChapterQuery(slug, id));
 export const usePublicPoem = (slug: string) =>
   useQuery({
     queryKey: ["public", "poem", slug],
