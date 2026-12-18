@@ -155,3 +155,12 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **Sample library.** Six short novels and eight poems, written for this site, with covers hotlinked from Unsplash (free licence, no attribution required) rather than stored. They are seeded on demand and tagged `example`, so they can be taken away in one command.
 - **Touch gets an ink bloom, not a trail.** A finger has no hover, so the cursor swirl's phone form is a small ring of motes under a light tap. It never fires on a scroll, swipe or long press, and is off with reduced motion.
 - **Search is always in sight on a phone.** The studio's phone top bar and the reader header carry a labelled Search button; an open search closes with its X, Escape or a tap elsewhere.
+
+### D-021 · The book view — accepted (2026-12-18)
+
+- **A separate place to read.** `/read/n/:slug/:chapterId/pages` fills the whole screen, outside the Reading Room's frame, and can enter the browser's full screen. The X button or Escape always leaves, back to the ordinary reader at the same chapter (and out of full screen).
+- **Real pages from CSS columns.** The chapter flows into columns exactly one page wide; each page shows one column through a window, so pages are counted by the browser's own layout and stay right at every text size. Phones show one page; screens 900 px and wider show a two-page spread with a spine shadow.
+- **The turn is planned from page numbers alone** (`read/pages.ts`, unit-tested) and drawn as a two-faced leaf in 3D: forward it lifts from the right and falls left over the spine, back it does the opposite. With reduced motion the page simply changes.
+- **Inputs.** A finger swipes (sideways, at least 48 px, more across than down) or taps the outer third of a page; the arrow keys, Page Up, Page Down, Space, Home and End work on a keyboard. A mouse drag is left for selecting text. The controls fade after a few seconds and come back at a touch.
+- **Chapters join up.** Turning past the last page opens the next chapter; turning back from the first opens the previous chapter at its last page. A locked chapter points to the unlock page instead.
+- **The place is kept as a fraction** of the chapter, and only the reader's own turns move it, so re-counting pages (fonts arriving, rotating a phone) never drifts it.

@@ -1,4 +1,4 @@
-import { LockSimple } from "@phosphor-icons/react";
+import { BookOpenText, LockSimple } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
 import { Link, useParams } from "react-router";
 import { Cover } from "../features/Cover";
@@ -75,6 +75,12 @@ export function ReadBook() {
           {start && (
             <Link to={`/read/n/${b.slug}/${start.id}`} className={BTN_PRIMARY}>
               {resumeAt ? "Continue reading" : "Start reading"}
+            </Link>
+          )}
+          {start && (
+            <Link to={`/read/n/${b.slug}/${start.id}/pages`} className={BTN}>
+              <Icon icon={BookOpenText} />
+              Book view
             </Link>
           )}
           <LikeButton type="book" id={b.id} title={b.title} />

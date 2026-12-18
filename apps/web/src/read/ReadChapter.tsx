@@ -1,4 +1,4 @@
-import { CaretLeft, CaretRight, TextAa } from "@phosphor-icons/react";
+import { BookOpenText, CaretLeft, CaretRight, TextAa } from "@phosphor-icons/react";
 import { Icon } from "@ptp/ui/Icon";
 import { PillTabs } from "@ptp/ui/motion";
 import { useEffect, useRef, useState } from "react";
@@ -126,16 +126,22 @@ export function ReadChapter() {
         <Link to={`/read/n/${slug}`} className="text-small text-sepia hover:text-ink">
           {book.data?.title ?? "Book"}
         </Link>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="reader-settings"
-          onClick={() => setOpen((o) => !o)}
-          className={BTN}
-        >
-          <Icon icon={TextAa} />
-          Reading settings
-        </button>
+        <div className="flex items-center gap-2">
+          <Link to={`/read/n/${slug}/${chapterId}/pages`} className={BTN}>
+            <Icon icon={BookOpenText} />
+            Book view
+          </Link>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="reader-settings"
+            onClick={() => setOpen((o) => !o)}
+            className={BTN}
+          >
+            <Icon icon={TextAa} />
+            <span className="max-sm:sr-only">Reading settings</span>
+          </button>
+        </div>
       </div>
 
       {open && (

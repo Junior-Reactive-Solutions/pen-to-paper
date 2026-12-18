@@ -47,3 +47,9 @@ Format: **Problem** · Context · Solutions tried · Solution chosen · Status.
 - **Problem:** the new sign-in, writer's desk and progress pages were imported eagerly, and the entry script reached 219.7 KB of its 190 KB budget.
 - **Chosen:** load those pages on demand like the rest; the entry went back to 181.7 KB.
 - **Status:** resolved.
+
+### C-008 · The book view forgot or drifted the reader's place (2026-12-18)
+
+- **Problem:** (1) the page count never ran when the chapter arrived before the book details, because the measuring element did not exist yet and the effect did not run again; (2) re-counting after fonts loaded saved a rounded position, creeping the place to the end.
+- **Chosen:** hold the measuring element in state (a callback ref) so its arrival triggers the count, and update the saved fraction only on the reader's own turns. Both were found by reloading mid-chapter in the browser.
+- **Status:** resolved.

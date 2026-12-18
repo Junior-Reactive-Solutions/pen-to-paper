@@ -175,3 +175,11 @@ Migrations 0001 and 0002 applied to the Neon database (with the author's approva
 **Bugs found while verifying:** poem cards pushed their titles out of narrow frames (show the opening lines only, ribbon moved below); "All moods" wrapped on tablet; a reader saw the studio sidebar around the "this room is the writer's" note (guard moved outside the shell); a long title was cut off on the desk; the entry script went over budget.
 **Not done / not verified:** the live payment aggregator (the author chooses one); migration 0003 is applied locally only, not on Neon (needs the author's approval); the ink bloom was checked by tests, not by a finger on a real phone; the sample library is local only.
 **Next steps:** the immersive full-screen reader with page flips (asked for next); then the aggregator adapter once chosen.
+
+### 2026-12-18 — Book view: full-screen pages that turn
+
+**What was done:** a full-screen book view for every chapter, with a 3D page turn forward and back, a two-page spread on laptops and a single page on phones, swipe and edge taps on touch, arrow keys and Page Up/Down/Space/Home/End on keyboards, full screen, fading controls (page colour, text size, page number and progress), an exit button and Escape, chapters joined end to end, and the reader's place kept. Opened from the book page and the ordinary reader ("Book view").
+**Where:** `apps/web/src/read/{BookView.tsx,pages.ts}`, route in `App.tsx`, links in `ReadBook.tsx` and `ReadChapter.tsx`.
+**Verified:** 8 unit tests for the page arithmetic and gestures, 8 component tests (keys, swipes both ways, an up-and-down swipe ignored, Escape and X, locked chapter, entry link); full web suite; lint, typecheck, build, budgets (entry 181.8 KB, the view loads on demand). In the browser: laptop spread with a turn caught mid-air, chapter-to-chapter turns, the end-of-chapter page; phone in Night with touch swipes both ways and the place kept across a reload.
+**Bugs found while verifying:** see C-008 (page count not run; place drifting).
+**Not done / not verified:** not tried with a real finger on a real phone (touch was simulated with pointer events); poems open in their own page, not the book view; the turn does not follow the finger as it drags (it turns once the swipe ends).

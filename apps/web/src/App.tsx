@@ -21,6 +21,8 @@ const ReadBook = lazy(() => import("./read/ReadBook").then((m) => ({ default: m.
 const ReadChapter = lazy(() =>
   import("./read/ReadChapter").then((m) => ({ default: m.ReadChapter })),
 );
+// The book view: full-screen pages that turn. Loaded only when a reader opens it.
+const BookView = lazy(() => import("./read/BookView").then((m) => ({ default: m.BookView })));
 const ReadPoem = lazy(() => import("./read/ReadPoem").then((m) => ({ default: m.ReadPoem })));
 const BookWorkspace = lazy(() =>
   import("./pages/BookWorkspace").then((m) => ({ default: m.BookWorkspace })),
@@ -57,6 +59,8 @@ export function App() {
       <Routes>
         <Route path="sign-in" element={later(<SignIn />)} />
         <Route path="register" element={later(<Register />)} />
+        {/* The book view takes the whole screen, outside the Reading Room's frame. */}
+        <Route path="read/n/:slug/:chapterId/pages" element={later(<BookView />)} />
         {/* Readers' side: the front page and the whole Reading Room share one frame. */}
         <Route element={later(<PublicLayout />)}>
           <Route index element={later(<Home />)} />
