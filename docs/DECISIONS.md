@@ -195,3 +195,11 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **The card covers the wait.** The next chapter is fetched as the card arrives, and the card stays until its pages are laid out, so a slow connection shows a longer rest and never a blank page.
 - **It can be cut short** by a second key press, tap or swipe.
 - **No card** for a locked chapter, which opens straight on its unlock note, or with reduced motion.
+
+### D-026 · Share cards with three backgrounds — accepted (2026-12-21)
+
+- **Modelled on Spotify's story share.** Share on a novel or poem opens a window with the picture that will be shared: a 1080 by 1920 card with the cover (or, for a poem, its picture and opening lines), the title, the author and the site's name.
+- **Three backgrounds, Paper first**, chosen by the author from a prototype: _Paper_ (sepia wash, white card), _Lamplight_ (the night theme) and _Cover glow_ (the picture's own colour fading to night). Cover glow is the one place a colour outside the tokens appears, as the poem pictures already do; its card never takes more than 30 % of that colour, so light text always reads (tested against a white picture).
+- **Drawn on a canvas in the reader's browser**, so no server or new service is needed. A picture that does not allow drawing falls back to the book's cloth colour.
+- **Picture and link travel together.** Where the browser can share files, both go in one share (the link is also in the text, since some apps drop the link field). Where it cannot, the picture is saved and the link copied. Copy link and Save stay available on their own.
+- **The author's name** is now part of the public book and poem pages, for the card.

@@ -9,6 +9,8 @@ import { formatPrice, usePublicBook, type PublicChapterRow } from "../lib/public
 import { sectionLabel } from "../pages/book/Binder";
 import { LikeButton } from "./LikeButton";
 import { Paywall } from "./Paywall";
+import { ShareButton } from "../share/ShareButton";
+import { novelItem } from "../share/items";
 import { readProgress } from "./reader";
 
 export const chapterName = (c: PublicChapterRow) =>
@@ -84,18 +86,7 @@ export function ReadBook() {
             </Link>
           )}
           <LikeButton type="book" id={b.id} title={b.title} />
-          <button
-            type="button"
-            className={BTN}
-            onClick={() => {
-              const url = window.location.href;
-              if (navigator.share)
-                void navigator.share({ title: b.title, url }).catch(() => undefined);
-              else void navigator.clipboard?.writeText(url);
-            }}
-          >
-            Share
-          </button>
+          <ShareButton item={novelItem(b)} />
         </div>
 
         <h2 className="mt-10 font-heading text-heading italic text-ink">Chapters</h2>

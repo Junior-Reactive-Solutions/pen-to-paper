@@ -211,3 +211,9 @@ Migrations 0001 and 0002 applied to the Neon database (with the author's approva
 
 **Done:** the live database now holds two novels (The Lighthouse Keeper's Daughter, Rain Over Kampala) and two poems (The Sky Over My Mother's House, The Chapel Path); the rest and seven empty test poems were deleted. Added `pnpm --filter @ptp/api handover` and `docs/HANDOVER.md`.
 **Not verified:** the handover script has not been run against a real second account.
+
+### 2026-12-21 — Share cards
+
+**Done:** the share window for novels and poems (D-026), from a prototype of three backgrounds; the author picked all three with Paper first. **Where:** `apps/web/src/share/`, `read/ReadBook.tsx`, `read/ReadPoem.tsx`, author name in `apps/api/src/routes/public.ts`.
+**Verified:** unit tests for the colours, wrapping, poem lines, share text and items; component tests for the background choice, sharing with a picture, the fallback and a failed drawing; API test for the author name. In headless Chrome: the window on laptop (light), phone (dark) and tablet, and the drawn card in all three backgrounds for a novel and two poems.
+**Not verified:** sharing into a real app (WhatsApp, Instagram) from a real phone.

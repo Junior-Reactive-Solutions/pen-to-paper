@@ -28,6 +28,8 @@ export interface PublicChapterRow {
   locked?: boolean;
 }
 export interface PublicBookDetail extends PublicBook {
+  /** The author's display name. */
+  author?: string;
   blurb: string | null;
   owned?: boolean;
   chapters: PublicChapterRow[];
@@ -48,6 +50,8 @@ export interface PublicPoem {
   likes: number;
   content?: unknown;
   contentText?: string;
+  /** The author's display name, on the single poem only. */
+  author?: string;
 }
 export interface LikeState {
   likes: number;

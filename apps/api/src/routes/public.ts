@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { z, type OpenAPIHono } from "@hono/zod-openapi";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { getCookie, setCookie } from "hono/cookie";
-import { books, likes, poems, sections, type Database } from "@ptp/db";
+import { books, likes, poems, sections, user, type Database } from "@ptp/db";
 import { POEM_GENRES } from "@ptp/shared";
 import type { Auth } from "../auth";
 import { ownsBook, sessionUser } from "./account";
@@ -111,8 +111,10 @@ export function registerPublic(
           priceCents: books.priceCents,
           currency: books.currency,
           likes: likeCount("book", books.id),
+          author: user.name,
         })
         .from(books)
+        .innerJoin(user, eq(user.id, books.authorId))
         .where(and(isLiveBook, eq(books.slug, params.slug)));
       if (!book) throw new HttpError(404, "Book not found");
       const paid = priced(book.priceCents);
@@ -244,8 +246,10 @@ export function registerPublic(
           aesthetic: poems.aesthetic,
           publishedAt: poems.publishedAt,
           likes: likeCount("poem", poems.id),
+          author: user.name,
         })
         .from(poems)
+        .innerJoin(user, eq(user.id, poems.authorId))
         .where(and(isLivePoem, eq(poems.slug, params.slug)));
       if (!poem) throw new HttpError(404, "Poem not found");
       return poem;

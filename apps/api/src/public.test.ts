@@ -60,6 +60,7 @@ describe("Reading Room", () => {
     const { live, c1, c2 } = await seed();
     const book = await json(await h.anonymous(`/public/books/${live.slug}`));
     expect(book.chapters.map((c: any) => c.id)).toEqual([c1.id]);
+    expect(book.author).toBe("The Author");
     expect((await h.anonymous(`/public/books/${live.slug}/chapters/${c2.id}`)).status).toBe(404);
     const read = await json(await h.anonymous(`/public/books/${live.slug}/chapters/${c1.id}`));
     expect(read.contentText).toContain("moths");
@@ -83,7 +84,9 @@ describe("Reading Room", () => {
     const list = await json(await h.anonymous("/public/poems"));
     expect(list.map((p: any) => p.title)).toEqual(["Lamp"]);
     expect((await json(await h.anonymous("/public/poems?genre=gothic"))).length).toBe(0);
-    expect((await h.anonymous(`/public/poems/${pub.slug}`)).status).toBe(200);
+    const one = await h.anonymous(`/public/poems/${pub.slug}`);
+    expect(one.status).toBe(200);
+    expect((await json(one)).author).toBe("The Author");
   });
 
   it("no public search result leaks a draft, a private book or an idea", async () => {
