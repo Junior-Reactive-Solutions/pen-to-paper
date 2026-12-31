@@ -10,7 +10,11 @@ function api(routes: Record<string, Handler>) {
   const calls: { method: string; url: string; body?: unknown }[] = [];
   const fn = vi.fn(async (url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
-    calls.push({ method, url, body: init?.body ? JSON.parse(init.body as string) : undefined });
+    calls.push({
+      method,
+      url,
+      body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
+    });
     const key = `${method} ${url.replace("/api", "").split("?")[0]}`;
     const h = routes[key];
     if (!h) return new Response(JSON.stringify({ error: `unmocked ${key}` }), { status: 404 });
@@ -219,19 +223,42 @@ describe("Book workspace", () => {
     expect(await screen.findByLabelText("Page 2 of 2")).toBeInTheDocument();
   });
 
-  it("explains that cover upload is not set up yet instead of failing silently", async () => {
+  it("adds a cover picture without an outside image host, and saves it at once", async () => {
+    const calls = api({
+      ...signedIn,
+      "GET /studio/books/b1": detail,
+      "POST /studio/uploads/sign": () =>
+        new Response(JSON.stringify({ error: "off" }), { status: 503 }),
+      "POST /studio/pictures": () => ({ url: "/api/pictures/p1" }),
+      "PATCH /studio/books/b1": () => ({}),
+    });
+    at("/library/b1?tab=settings");
+    fireEvent.change(await screen.findByLabelText("Cover picture"), {
+      target: { files: [new File(["x"], "c.jpg", { type: "image/jpeg" })] },
+    });
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({
+        coverStyle: { kind: "image", url: "/api/pictures/p1" },
+      }),
+    );
+    expect(await screen.findByText("Cover saved.")).toBeInTheDocument();
+  });
+
+  it("says why when a cover picture cannot be added", async () => {
     api({
       ...signedIn,
       "GET /studio/books/b1": detail,
       "POST /studio/uploads/sign": () =>
         new Response(JSON.stringify({ error: "off" }), { status: 503 }),
+      "POST /studio/pictures": () =>
+        new Response(JSON.stringify({ error: "That file is not a picture." }), { status: 400 }),
     });
     at("/library/b1?tab=settings");
     const input = await screen.findByLabelText("Cover picture");
     fireEvent.change(input, {
       target: { files: [new File(["x"], "c.png", { type: "image/png" })] },
     });
-    expect(await screen.findByRole("alert")).toHaveTextContent("not set up yet");
+    expect(await screen.findByRole("alert")).toHaveTextContent("not a picture");
   });
 });
 

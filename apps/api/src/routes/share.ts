@@ -43,8 +43,11 @@ export function registerShare(app: OpenAPIHono, { db, siteUrl, loadIndexHtml }: 
         b.coverStyle && typeof b.coverStyle === "object"
           ? (b.coverStyle as { kind?: string; url?: string })
           : null;
+      const own = cover?.url?.startsWith("/api/pictures/");
       const image =
-        cover?.kind === "image" && cover.url?.startsWith("https://") ? cover.url : fallbackImage;
+        cover?.kind === "image" && cover.url && (own || cover.url.startsWith("https://"))
+          ? (own ? site : "") + cover.url
+          : fallbackImage;
       const url = `${site}/read/n/${b.slug}`;
       return {
         status: 200,

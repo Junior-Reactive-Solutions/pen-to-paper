@@ -14,7 +14,7 @@ Vercel (Hobby)                         local: Vite dev server :7800
 Vercel Functions — Hono API (same project)  local: :7801
    ├─ Better Auth (Phase 2)
    ├─ Drizzle ORM ──► Neon Postgres 17   local: Docker Postgres 17 :7832
-   └─ Cloudinary signed uploads (Phase 2)
+   └─ pictures in the database, or Cloudinary if its keys are set
 ```
 
 ## Repository layout

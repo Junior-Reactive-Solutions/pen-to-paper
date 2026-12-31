@@ -53,3 +53,9 @@ Format: **Problem** · Context · Solutions tried · Solution chosen · Status.
 - **Problem:** (1) the page count never ran when the chapter arrived before the book details, because the measuring element did not exist yet and the effect did not run again; (2) re-counting after fonts loaded saved a rounded position, creeping the place to the end.
 - **Chosen:** hold the measuring element in state (a callback ref) so its arrival triggers the count, and update the saved fraction only on the reader's own turns. Both were found by reloading mid-chapter in the browser.
 - **Status:** resolved.
+
+### C-009 · Adding a cover failed on the live site (2026-12-31)
+
+- **Problem:** uploads needed Cloudinary keys that were never set on Vercel, so every picture was refused. A second trap: a chosen cover was only kept after pressing _Save details_ elsewhere on the page.
+- **Chosen:** store pictures with the site (D-027) and save the cover the moment it is added.
+- **Status:** resolved.

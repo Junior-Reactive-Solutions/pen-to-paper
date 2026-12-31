@@ -5,6 +5,7 @@ import { books, ideas, poems, sections, type Database } from "@ptp/db";
 import type { Auth } from "../auth";
 import { endpoint, HttpError, Row } from "./common";
 import { registerLibrary } from "./library";
+import { registerPictures } from "./pictures";
 import { searchWorks } from "./search";
 import { registerWorkspace } from "./workspace";
 import { registerWriting } from "./writing";
@@ -56,6 +57,7 @@ export function registerStudio(
   registerLibrary(app, db);
   registerWriting(app, db);
   registerWorkspace(app, db);
+  registerPictures(app, db);
 
   endpoint(app, {
     method: "get",

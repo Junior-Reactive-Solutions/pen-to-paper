@@ -37,8 +37,9 @@ export function PicturePicker({ label, currentUrl, onPick, hint }: PicturePicker
     }
   }
 
+  // Sized by its own width: beside a form it is narrow even on a wide screen.
   return (
-    <div>
+    <div className="@container">
       <label
         htmlFor={id}
         onDragOver={(e) => {
@@ -75,7 +76,7 @@ export function PicturePicker({ label, currentUrl, onPick, hint }: PicturePicker
             8 MB.
           </span>
         </span>
-        <span className="hidden shrink-0 items-center gap-1.5 rounded-control bg-ink px-3 py-2 text-small font-medium text-paper sm:flex">
+        <span className="hidden shrink-0 items-center gap-1.5 rounded-control bg-ink px-3 py-2 text-small font-medium text-paper @md:flex">
           <Icon icon={UploadSimple} size="sm" />
           Browse
         </span>

@@ -22,5 +22,5 @@ The live site holds two example novels and two example poems (tagged _example_).
 - GitHub repository (Junior-Reactive-Solutions/pen-to-paper): transfer or add them as admin.
 - Vercel project `pen-to-paper` and Neon project `lingering-union-57307210`: move or invite them.
 - Payments: set `BILLING_ENABLED=true`, `BILLING_PROVIDER=flutterwave`, `FLUTTERWAVE_SECRET_KEY` and `FLUTTERWAVE_WEBHOOK_HASH` on Vercel (webhook `/api/billing/callback`). Until then every book reads free.
-- Picture uploads need Cloudinary keys; the sample covers hotlink Unsplash.
+- Uploaded pictures are kept in the database, so they move with it. Cloudinary keys are optional. The sample covers hotlink Unsplash.
 - Backups: GitHub secrets `DATABASE_URL` and `BACKUP_PASSPHRASE`; store the passphrase outside the repository.

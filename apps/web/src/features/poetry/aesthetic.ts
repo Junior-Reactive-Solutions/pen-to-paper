@@ -81,7 +81,10 @@ export function normaliseAesthetic(raw: unknown): Aesthetic {
   const bg = obj(r.background);
   const ov = obj(r.overlay);
   const focal = obj(bg.focal);
-  const url = typeof bg.url === "string" && /^https:\/\//.test(bg.url) ? bg.url : undefined;
+  const url =
+    typeof bg.url === "string" && /^(https:\/\/|\/api\/pictures\/)/.test(bg.url)
+      ? bg.url
+      : undefined;
   return {
     background: {
       kind: bg.kind === "image" && url ? "image" : "preset",

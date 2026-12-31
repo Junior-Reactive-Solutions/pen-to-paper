@@ -203,3 +203,11 @@ Provisional decisions use the brief's recommended default so Phase 0 can proceed
 - **Drawn on a canvas in the reader's browser**, so no server or new service is needed. A picture that does not allow drawing falls back to the book's cloth colour.
 - **Picture and link travel together.** Where the browser can share files, both go in one share (the link is also in the text, since some apps drop the link field). Where it cannot, the picture is saved and the link copied. Copy link and Save stay available on their own.
 - **The author's name** is now part of the public book and poem pages, for the card.
+
+### D-027 · Uploaded pictures live in the site's own database — accepted (2026-12-31)
+
+- **No outside account needed.** Covers and poem backgrounds go to a `pictures` table through `POST /api/studio/pictures` (author only) and are served from `/api/pictures/:id`. Cloudinary still takes over if its three keys are set.
+- **Small on purpose.** The browser shrinks a picture to 1600 px and re-saves it as JPEG, which also removes hidden details such as where a photo was taken. At a few hundred kilobytes each, the free database holds over a thousand.
+- **Safe to serve.** The type comes from the file's first bytes, never its name, so a page or script cannot be stored as a picture. Pictures are cached for a year, so the database is rarely asked twice.
+- **Addresses have no site name in them**, so they survive a change of domain. Anyone holding a picture's unguessable address can open it, even while its book is private.
+- **Known limit:** a replaced picture stays in the table; nothing clears it yet.

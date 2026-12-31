@@ -217,3 +217,10 @@ Migrations 0001 and 0002 applied to the Neon database (with the author's approva
 **Done:** the share window for novels and poems (D-026), from a prototype of three backgrounds; the author picked all three with Paper first. **Where:** `apps/web/src/share/`, `read/ReadBook.tsx`, `read/ReadPoem.tsx`, author name in `apps/api/src/routes/public.ts`.
 **Verified:** unit tests for the colours, wrapping, poem lines, share text and items; component tests for the background choice, sharing with a picture, the fallback and a failed drawing; API test for the author name. In headless Chrome: the window on laptop (light), phone (dark) and tablet, and the drawn card in all three backgrounds for a novel and two poems.
 **Not verified:** sharing into a real app (WhatsApp, Instagram) from a real phone.
+
+### 2026-12-31 — Cover uploads work
+
+**Done:** pictures stored in the database (D-027, C-009); a cover saves as soon as it is added; the picture picker no longer squeezes its text in a narrow column; the handover script moves pictures too. **Where:** `apps/api/src/routes/pictures.ts`, `apps/web/src/features/{upload.ts,PicturePicker.tsx}`, `pages/book/BookSettings.tsx`, migration `0004_pictures`.
+**Verified:** API and screen tests; in Chrome with the real _Defect_ cover and a 7 MB PNG, at phone, tablet and laptop widths.
+The handover script was run on a scratch database and keeps the pictures.
+**Not verified:** dark mode of this screen.

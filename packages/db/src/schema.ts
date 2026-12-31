@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  customType,
   index,
   integer,
   jsonb,
@@ -287,6 +288,19 @@ export const payments = pgTable(
     uniqueIndex("payments_provider_ref").on(t.provider, t.providerRef),
   ],
 );
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+/** Covers and poem backgrounds the author uploads. Shrunk in the browser before they arrive. */
+export const pictures = pgTable("pictures", {
+  id: id(),
+  authorId: text("author_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  type: text("type").notNull(),
+  bytes: bytea("bytes").notNull(),
+  createdAt: createdAt(),
+});
 
 /** What a reader may read. A successful payment grants one; the author can grant one too. */
 export const entitlements = pgTable(

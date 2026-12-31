@@ -13,20 +13,26 @@ export class ApiError extends Error {
 interface Init {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
+  /** A file sent as it is, instead of a JSON body. */
+  file?: Blob;
   signal?: AbortSignal;
 }
 
 export async function api<T>(
   path: string,
-  { method = "GET", body, signal }: Init = {},
+  { method = "GET", body, file, signal }: Init = {},
 ): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
       method,
       signal,
-      headers: body !== undefined ? { "content-type": "application/json" } : undefined,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers: file
+        ? { "content-type": file.type || "application/octet-stream" }
+        : body !== undefined
+          ? { "content-type": "application/json" }
+          : undefined,
+      body: file ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
   } catch {
     throw new ApiError(0, "The studio could not be reached.");

@@ -29,6 +29,13 @@
       "when": 1797577060298,
       "tag": "0003_accounts_and_billing",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798700422938,
+      "tag": "0004_pictures",
+      "breakpoints": true
     }
   ]
 }

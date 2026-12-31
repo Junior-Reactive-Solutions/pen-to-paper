@@ -144,6 +144,40 @@ describe("trash", () => {
   });
 });
 
+describe("pictures", () => {
+  const JPEG = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  const send = (cookieCall: Caller, bytes: Uint8Array) =>
+    cookieCall("/studio/pictures", { method: "POST", raw: bytes });
+
+  it("stores a picture and serves it to anyone with its address", async () => {
+    const res = await send(call, JPEG);
+    expect(res.status).toBe(201);
+    const { url } = await json(res);
+    expect(url).toMatch(/^\/api\/pictures\/[0-9a-f-]{36}$/);
+    const got = await h.anonymous(url.replace("/api", ""));
+    expect(got.status).toBe(200);
+    expect(got.headers.get("content-type")).toBe("image/jpeg");
+    expect(got.headers.get("cache-control")).toContain("immutable");
+    expect(new Uint8Array(await got.arrayBuffer())).toEqual(JPEG);
+  });
+
+  it("judges the file by its contents, so a page or script is refused", async () => {
+    const res = await send(call, new TextEncoder().encode("<svg onload=alert(1)>........"));
+    expect(res.status).toBe(400);
+    expect((await send(call, new Uint8Array())).status).toBe(400);
+  });
+
+  it("lets only the author add pictures", async () => {
+    expect((await send(h.anonymous, JPEG)).status).toBe(401);
+    expect((await send((await h.reader()).call, JPEG)).status).toBe(403);
+  });
+
+  it("answers 404 for a picture that is not there", async () => {
+    expect((await h.anonymous("/pictures/00000000-0000-4000-8000-000000000000")).status).toBe(404);
+    expect((await h.anonymous("/pictures/nonsense")).status).toBe(400);
+  });
+});
+
 describe("uploads", () => {
   it("says uploads are not set up when Cloudinary is missing", async () => {
     const res = await call("/studio/uploads/sign", { method: "POST" });

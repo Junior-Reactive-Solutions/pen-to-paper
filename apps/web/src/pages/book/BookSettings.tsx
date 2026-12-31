@@ -39,6 +39,12 @@ export function BookSettings({ book }: { book: BookDetail }) {
       }),
     [["book", book.id], ["books"]],
   );
+  // An added picture is kept at once, without waiting for "Save details" further up the page.
+  const saveCover = useAction(
+    (coverStyle: CoverStyle) =>
+      api(`/studio/books/${book.id}`, { method: "PATCH", body: { coverStyle } }),
+    [["book", book.id], ["books"]],
+  );
   const remove = useAction(
     () => api(`/studio/books/${book.id}`, { method: "DELETE" }),
     [["books"], ["trash"]],
@@ -126,8 +132,15 @@ export function BookSettings({ book }: { book: BookDetail }) {
           label="Cover picture"
           currentUrl={cover.kind === "image" ? cover.url : undefined}
           hint="Use your own picture as the cover. Drop one here, or tap to browse."
-          onPick={async (file) => setCover({ kind: "image", url: await uploadCover(file) })}
+          onPick={async (file) => {
+            const next: CoverStyle = { kind: "image", url: await uploadCover(file) };
+            await saveCover.mutateAsync(next);
+            setCover(next);
+          }}
         />
+        <p role="status" className="text-small text-sepia">
+          {saveCover.isSuccess && cover.kind === "image" ? "Cover saved." : ""}
+        </p>
         <div className="border-t border-sepia-line pt-4">
           <p className="mb-2 text-small text-sepia">Moves the book to the trash for 30 days.</p>
           <HoldToConfirm

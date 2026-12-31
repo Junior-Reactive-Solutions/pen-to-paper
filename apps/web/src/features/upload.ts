@@ -8,7 +8,41 @@ interface Signed {
   signature: string;
 }
 
-/** Sends the picture straight to Cloudinary with a signature from our API. Rejects with a plain message. */
+const LONGEST = 1600;
+const MAX_SENT = 4 * 1024 * 1024;
+
+/**
+ * Makes the picture a sensible size for a cover, and leaves behind anything hidden in the file, such
+ * as where a photo was taken. Where the browser cannot, the file goes as it is.
+ */
+async function shrink(file: File): Promise<Blob> {
+  try {
+    const im = await createImageBitmap(file);
+    const s = Math.min(1, LONGEST / Math.max(im.width, im.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(im.width * s);
+    c.height = Math.round(im.height * s);
+    const g = c.getContext("2d")!;
+    // JPEG has no see-through parts; they would turn black.
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(im, 0, 0, c.width, c.height);
+    im.close();
+    const out = await new Promise<Blob | null>((done) => c.toBlob(done, "image/jpeg", 0.9));
+    return out ?? file;
+  } catch {
+    return file;
+  }
+}
+
+/** Keeps the picture with the site itself. Used when no outside image host is set up. */
+async function keepHere(file: File): Promise<string> {
+  const picture = await shrink(file);
+  if (picture.size > MAX_SENT) throw new Error("That picture is too large. Choose a smaller one.");
+  return (await api<{ url: string }>("/studio/pictures", { method: "POST", file: picture })).url;
+}
+
+/** Stores a picture and returns its address. Rejects with a plain message. */
 export async function uploadCover(file: File): Promise<string> {
   if (!/^image\/(png|jpe?g|webp)$/.test(file.type))
     throw new Error("Choose a PNG, JPEG or WebP picture.");
@@ -18,10 +52,7 @@ export async function uploadCover(file: File): Promise<string> {
   try {
     signed = await api<Signed>("/studio/uploads/sign", { method: "POST" });
   } catch (e) {
-    if (e instanceof ApiError && e.status === 503)
-      throw new Error("Cover uploads are not set up yet. A made cover is used until then.", {
-        cause: e,
-      });
+    if (e instanceof ApiError && e.status === 503) return keepHere(file);
     throw e;
   }
   const form = new FormData();

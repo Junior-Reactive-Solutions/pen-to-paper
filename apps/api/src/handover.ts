@@ -6,7 +6,7 @@
  * and the previous author account is turned into an ordinary reader. Nothing is deleted.
  * Add --delete-old to remove the previous account as well.
  */
-import { createDb, books, ideas, poems, user } from "@ptp/db";
+import { createDb, books, ideas, pictures, poems, user } from "@ptp/db";
 import { and, eq, ne } from "drizzle-orm";
 
 const email = process.env.NEW_AUTHOR_EMAIL?.trim().toLowerCase();
@@ -32,6 +32,7 @@ try {
         await tx.update(books).set({ authorId: next.id }).where(eq(books.authorId, old.id));
         await tx.update(poems).set({ authorId: next.id }).where(eq(poems.authorId, old.id));
         await tx.update(ideas).set({ authorId: next.id }).where(eq(ideas.authorId, old.id));
+        await tx.update(pictures).set({ authorId: next.id }).where(eq(pictures.authorId, old.id));
         if (process.argv.includes("--delete-old")) {
           await tx.delete(user).where(eq(user.id, old.id));
         } else {

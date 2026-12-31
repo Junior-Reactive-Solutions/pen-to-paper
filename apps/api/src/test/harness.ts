@@ -21,7 +21,13 @@ export interface Harness {
 
 export type Caller = (
   path: string,
-  init?: { method?: string; body?: unknown; headers?: Record<string, string> },
+  init?: {
+    method?: string;
+    body?: unknown;
+    /** Bytes sent as they are, instead of a JSON body. */
+    raw?: Uint8Array;
+    headers?: Record<string, string>;
+  },
 ) => Promise<Response>;
 
 function caller(app: Harness["app"], cookie?: string): Caller {
@@ -33,7 +39,11 @@ function caller(app: Harness["app"], cookie?: string): Caller {
         ...(cookie ? { cookie } : {}),
         ...init.headers,
       },
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      body: init.raw
+        ? new Uint8Array(init.raw)
+        : init.body !== undefined
+          ? JSON.stringify(init.body)
+          : undefined,
     });
 }
 

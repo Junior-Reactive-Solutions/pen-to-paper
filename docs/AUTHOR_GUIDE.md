@@ -24,7 +24,7 @@ Everything you type is saved on your own device first, and then sent to the serv
 3. **Chapters**: add a chapter, a prologue or an epilogue. Open one to write. When a chapter is done, choose _Finish_ and the next chapter opens for you. Use the arrows to reorder.
 4. **Outline** holds a card for each chapter's summary. **Notes** holds characters, places and plot.
 5. **Preview** shows the book as a reader would see it, page by page.
-6. **Settings**: title, blurb, genre and the cover. Pick a cloth and ornament, or upload a picture.
+6. **Settings**: title, blurb, genre and the cover. Pick a cloth and ornament, or add your own picture, which is saved at once.
 
 ## Poems
 
