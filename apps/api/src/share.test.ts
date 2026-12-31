@@ -120,6 +120,10 @@ describe("share pages", () => {
     expect(html).toContain("The Salt Road | Pen to Paper");
   });
 
+  it("answers a share address with a null character as not found", async () => {
+    expect((await h.anonymous("/share/n/%00")).status).toBe(404);
+  });
+
   it("does not reveal a draft book, answering not found but still serving the app", async () => {
     const b = await json(
       await call("/studio/books", { method: "POST", body: { title: "Secret Draft" } }),

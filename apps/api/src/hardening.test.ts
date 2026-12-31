@@ -35,7 +35,6 @@ describe("characters the database cannot hold", () => {
   it("answers odd addresses and searches plainly", async () => {
     expect((await h.anonymous("/public/books/%00")).status).toBe(400);
     expect((await h.anonymous("/public/books/a%00")).status).toBe(404);
-    expect((await h.anonymous("/share/n/%00")).status).toBe(404);
     expect((await h.anonymous("/public/search?q=%00")).status).toBe(400);
     expect((await h.anonymous("/public/search?q=a%00")).status).toBe(200);
   });
