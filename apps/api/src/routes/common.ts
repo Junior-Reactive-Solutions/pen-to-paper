@@ -1,5 +1,6 @@
 import { z, type OpenAPIHono } from "@hono/zod-openapi";
 import type { Context } from "hono";
+import { storable } from "../util";
 
 export const Row = z.record(z.string(), z.unknown()).meta({ id: "Record" });
 export const Err = z.object({ error: z.string() }).meta({ id: "Error" });
@@ -93,13 +94,16 @@ export function endpoint<
   });
 
   app[def.method](def.path, async (c) => {
-    const params = def.params ? def.params.safeParse(c.req.param()) : undefined;
+    const params = def.params ? def.params.safeParse(storable(c.req.param())) : undefined;
     if (params && !params.success) throw new HttpError(400, message(params.error));
-    const query = def.query ? def.query.safeParse(c.req.query()) : undefined;
+    const query = def.query ? def.query.safeParse(storable(c.req.query())) : undefined;
     if (query && !query.success) throw new HttpError(400, message(query.error));
     let body: unknown;
     if (def.body) {
-      const raw = await c.req.json().catch(() => undefined);
+      const raw = await c.req
+        .json()
+        .then(storable)
+        .catch(() => undefined);
       const parsed = def.body.safeParse(raw);
       if (!parsed.success) throw new HttpError(400, message(parsed.error));
       body = parsed.data;

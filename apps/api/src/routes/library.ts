@@ -4,6 +4,7 @@ import { books, revisions, sections, type Database } from "@ptp/db";
 import { BOOK_STATUSES, SECTION_KINDS, SECTION_STATUSES, VISIBILITIES } from "@ptp/shared";
 import { uniqueSlug, wordCount } from "../util";
 import { endpoint, HttpError, idParam, Row } from "./common";
+import { coverStyle } from "./looks";
 
 const text = (max: number) => z.string().trim().max(max);
 const bookFields = {
@@ -13,7 +14,7 @@ const bookFields = {
   blurb: text(5000).nullable(),
   genre: text(60).nullable(),
   tags: z.array(text(40)).max(30),
-  coverStyle: z.record(z.string(), z.unknown()).nullable(),
+  coverStyle: coverStyle.nullable(),
   status: z.enum(BOOK_STATUSES),
   visibility: z.enum(VISIBILITIES),
   shelfPosition: z.number().int().min(0),

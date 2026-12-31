@@ -224,3 +224,8 @@ Migrations 0001 and 0002 applied to the Neon database (with the author's approva
 **Verified:** API and screen tests; in Chrome with the real _Defect_ cover and a 7 MB PNG, at phone, tablet and laptop widths.
 The handover script was run on a scratch database and keeps the pictures.
 **Not verified:** dark mode of this screen.
+
+### 2026-12-31 — Security gaps closed
+
+**What was done:** attacked a test copy of the API, then closed the four gaps it showed (C-010), with tests in `apps/api/src/hardening.test.ts`.
+**Still open:** backup secrets, a stronger author password, a new database password, and the choice of an email service for "forgot password". Search and like limits are still counted per server copy. No independent penetration test has been done.

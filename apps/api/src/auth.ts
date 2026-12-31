@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { cleanName } from "./util";
-import { account, session, user, verification, type Database } from "@ptp/db";
+import { account, rateLimit, session, user, verification, type Database } from "@ptp/db";
 
 export interface AuthOptions {
   secret: string;
@@ -16,7 +16,7 @@ export function createAuth(db: Database, opts: AuthOptions) {
   return betterAuth({
     database: drizzleAdapter(db, {
       provider: "pg",
-      schema: { user, session, account, verification },
+      schema: { user, session, account, verification, rateLimit },
     }),
     secret: opts.secret,
     baseURL: opts.baseURL,
@@ -28,10 +28,12 @@ export function createAuth(db: Database, opts: AuthOptions) {
       minPasswordLength: 10,
       maxPasswordLength: 128,
     },
-    // Slow down guessing. Sign-in is the narrowest gate. (Counted per server instance.)
+    // Slow down guessing. Sign-in is the narrowest gate. Counted in the database, because
+    // every running copy of the API has its own memory and would allow the full number again.
     rateLimit: {
       // On the live site only: tests and local work sign in many times a minute.
       enabled: opts.production ?? false,
+      storage: "database",
       window: 60,
       max: 60,
       customRules: {

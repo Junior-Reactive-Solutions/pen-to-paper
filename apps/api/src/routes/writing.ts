@@ -4,6 +4,7 @@ import { books, ideas, poems, revisions, type Database } from "@ptp/db";
 import { POEM_GENRES, SECTION_STATUSES, VISIBILITIES } from "@ptp/shared";
 import { uniqueSlug } from "../util";
 import { endpoint, HttpError, idParam, Row } from "./common";
+import { aesthetic } from "./looks";
 
 const text = (max: number) => z.string().trim().max(max);
 const REVISION_EVERY = 20;
@@ -14,7 +15,7 @@ const poemCreate = z.object({
   genre: z.enum(POEM_GENRES).optional(),
   content: z.unknown().optional(),
   contentText: z.string().max(200_000).optional(),
-  aesthetic: z.record(z.string(), z.unknown()).optional(),
+  aesthetic: aesthetic.optional(),
 });
 const poemPatch = z.object({
   version: z.number().int().min(1).describe("The version you last read. A mismatch returns 409."),
@@ -22,7 +23,7 @@ const poemPatch = z.object({
   genre: z.enum(POEM_GENRES).optional(),
   content: z.unknown().optional(),
   contentText: z.string().max(200_000).optional(),
-  aesthetic: z.record(z.string(), z.unknown()).nullable().optional(),
+  aesthetic: aesthetic.nullable().optional(),
   status: z.enum(SECTION_STATUSES).optional(),
   visibility: z.enum(VISIBILITIES).optional(),
   isFavourite: z.boolean().optional(),

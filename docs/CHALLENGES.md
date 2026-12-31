@@ -59,3 +59,9 @@ Format: **Problem** · Context · Solutions tried · Solution chosen · Status.
 - **Problem:** uploads needed Cloudinary keys that were never set on Vercel, so every picture was refused. A second trap: a chosen cover was only kept after pressing _Save details_ elsewhere on the page.
 - **Chosen:** store pictures with the site (D-027) and save the cover the moment it is added.
 - **Status:** resolved.
+
+### C-010 · Gaps found by attacking a test copy (2026-12-31)
+
+- **Problem:** (1) a null character in pasted text stopped a chapter from saving; (2) sign-in attempts were counted in each server copy's own memory; (3) covers and poem looks accepted any data; (4) the weekly backup job reported success while making no backup, because its secrets were never set.
+- **Chosen:** clean every request's text before it is checked; count attempts in the database (`rate_limit`, migration 0005); accept only known look settings and picture addresses (`routes/looks.ts`); fail the backup job when it cannot make a backup.
+- **Status:** code resolved. The backup still needs `DATABASE_URL` and `BACKUP_PASSPHRASE` as repository secrets.

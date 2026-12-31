@@ -48,6 +48,22 @@ export function all(...conds: Array<SQL | undefined>) {
 }
 
 /**
+ * Removes what Postgres cannot store from every string in a request: null characters go, and half
+ * of a broken emoji becomes the standard replacement mark. Pasted text sometimes carries both, and
+ * one of them would otherwise stop a whole chapter from saving.
+ */
+export function storable(value: unknown): unknown {
+  if (typeof value === "string")
+    return value.replaceAll("\u0000", "").replace(/\p{Surrogate}/gu, "\ufffd");
+  if (Array.isArray(value)) return value.map(storable);
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [storable(k) as string, storable(v)]),
+    );
+  return value;
+}
+
+/**
  * Cleans a name typed by a person before it is stored: control and invisible characters go,
  * angle brackets go (so it can never be read as markup), spaces collapse, and it is trimmed and
  * cut to length. The screen also escapes everything it draws; this is the second lock.
