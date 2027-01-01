@@ -1,7 +1,7 @@
 # Local development services. Ports use the 78xx series (see docs/DECISIONS.md D-001).
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     container_name: pen-to-paper-db
     restart: unless-stopped
     environment:
